@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Almanca Konuşma Sınavı Pratik</title>
+    <style>
+        /* Sıfır bağımlılık, hatasız mobil-öncelikli koyu cam (glassmorphism) tasarım */
+        :root {
+            --bg-base: #060b14;
+            --bg-elevated: rgba(15, 23, 42, 0.78);
+            --bg-field: rgba(2, 6, 23, 0.82);
+            --bg-pill: rgba(30, 41, 59, 0.85);
+            --border-subtle: rgba(148, 163, 184, 0.18);
+            --border-strong: rgba(148, 163, 184, 0.34);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            --accent-sky: #0284c7;
+            --accent-sky-hover: #0ea5e9;
+            --accent-emerald: #059669;
+            --accent-emerald-hover: #10b981;
+            --accent-rose: #e11d48;
+            --accent-rose-hover: #f43f5e;
+            --accent-amber: #fbbf24;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            min-height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-base);
+            background-image:
+                radial-gradient(circle at 12% 8%, rgba(14, 165, 233, 0.16), transparent 44%),
+                radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.12), transparent 46%),
+                radial-gradient(circle at 50% 96%, rgba(244, 63, 94, 0.11), transparent 52%);
+            color: var(--text-main);
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding-bottom: 84px;
+        }
+
+        button, textarea {
+            font-family: inherit;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Üst Yapışkan Başlık ve Konu Seçici */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(6, 11, 20, 0.9);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 12px 16px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .app-title {
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: -0.015em;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .badges {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-pill);
+            color: #cbd5e1;
+        }
+
+        .badge-score {
+            background: rgba(16, 185, 129, 0.14);
+            border-color: rgba(52, 211, 153, 0.3);
+            color: #6ee7b7;
+        }
+
+        /* 7 Tematik Konu Şeridi */
+        .topic-strip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            padding: 2px 0 6px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .topic-strip::-webkit-scrollbar {
+            display: none;
+        }
+
+        .topic-pill {
+            flex-shrink: 0;
+            padding: 7px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-pill);
+            color: #cbd5e1;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+        }
+
+        .topic-pill:hover {
+            background: rgba(51, 65, 85, 0.9);
+            color: #ffffff;
+        }
+
+        .topic-pill.active {
+            background: var(--accent-sky);
+            border-color: rgba(125, 211, 252, 0.45);
+            color: #ffffff;
+        }
+
+        .sub-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 2px;
+        }
+
+        .sub-caption {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .mode-btn {
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-pill);
+            color: #7dd3fc;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .mode-btn:hover {
+            background: rgba(51, 65, 85, 0.92);
+        }
+
+        /* Ana Alan ve Cam Kartlar */
+        .app-main {
+            flex: 1;
+            width: 100%;
+            padding: 16px;
+        }
+
+        .main-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 0 4px;
+            font-size: 12px;
+        }
+
+        .counter-label {
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .level-pill {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(14, 165, 233, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            color: #7dd3fc;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .glass-card {
+            background: var(--bg-elevated);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.36);
+        }
+
+        .card-actions-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-sky {
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: none;
+            background: var(--accent-sky);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 140ms ease, transform 120ms ease;
+        }
+
+        .btn-sky:hover {
+            background: var(--accent-sky-hover);
+        }
+
+        .btn-sky:active {
+            transform: scale(0.98);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: #ffffff;
+            display: inline-block;
+        }
+
+        .status-dot.pulsing {
+            animation: pulse-dot 1.1s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.45); opacity: 0.55; }
+        }
+
+        .btn-ghost {
+            padding: 10px 13px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-pill);
+            color: #e2e8f0;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 140ms ease;
+        }
+
+        .btn-ghost:hover {
+            background: rgba(51, 65, 85, 0.92);
+        }
+
+        .question-box {
+            min-height: 112px;
+            border-radius: 14px;
+            background: var(--bg-field);
+            border: 1px solid rgba(51, 65, 85, 0.72);
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .question-text {
+            font-size: 19px;
+            font-weight: 700;
+            line-height: 1.38;
+            color: #ffffff;
+        }
+
+        @media (min-width: 640px) {
+            .question-text {
+                font-size: 22px;
+            }
+        }
+
+        .question-hidden-msg {
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--text-muted);
+        }
+
+        .btn-idk {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(251, 191, 36, 0.25);
+            background: rgba(30, 41, 59, 0.85);
+            color: var(--accent-amber);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 140ms ease;
+        }
+
+        .btn-idk:hover {
+            background: rgba(51, 65, 85, 0.92);
+        }
+
+        .translation-box {
+            margin-top: 10px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: rgba(245, 158, 11, 0.11);
+            border: 1px solid rgba(251, 191, 36, 0.28);
+            color: #fde68a;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* Mikrofon ve Yanıt Alanı */
+        .mic-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .mic-btn {
+            width: 56px;
+            height: 56px;
+            flex-shrink: 0;
+            border-radius: 999px;
+            border: 2px solid rgba(255, 255, 255, 0.16);
+            background: var(--accent-rose);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(225, 29, 72, 0.34);
+            transition: background-color 140ms ease, transform 120ms ease;
+        }
+
+        .mic-btn:hover {
+            background: var(--accent-rose-hover);
+        }
+
+        .mic-btn:active {
+            transform: scale(0.95);
+        }
+
+        .mic-btn.listening {
+            background: var(--accent-rose-hover);
+            animation: mic-ring 1.4s infinite;
+        }
+
+        @keyframes mic-ring {
+            0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+            70% { box-shadow: 0 0 0 15px rgba(244, 63, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+        }
+
+        .mic-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .mic-status-line {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .mic-led {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: #64748b;
+            flex-shrink: 0;
+        }
+
+        .mic-led.active {
+            background: #fb7185;
+            animation: pulse-dot 1s infinite;
+        }
+
+        .mic-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+
+        .mic-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 3px;
+            line-height: 1.45;
+        }
+
+        .mic-notice {
+            margin-top: 8px;
+            padding: 9px 11px;
+            border-radius: 10px;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(251, 191, 36, 0.28);
+            color: #fde68a;
+            font-size: 12px;
+            line-height: 1.45;
+        }
+
+        .input-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            padding: 0 2px;
+        }
+
+        .input-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .clear-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .clear-btn:hover {
+            color: #f1f5f9;
+        }
+
+        .answer-textarea {
+            width: 100%;
+            min-height: 86px;
+            border-radius: 14px;
+            background: var(--bg-field);
+            border: 1px solid rgba(51, 65, 85, 0.85);
+            padding: 12px 14px;
+            color: #ffffff;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: vertical;
+        }
+
+        .answer-textarea::placeholder {
+            color: var(--text-dim);
+        }
+
+        .answer-textarea:focus {
+            outline: none;
+            border-color: var(--accent-sky-hover);
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-speak-ans {
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-pill);
+            color: #7dd3fc;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 140ms ease;
+        }
+
+        .btn-speak-ans:hover {
+            background: rgba(51, 65, 85, 0.92);
+        }
+
+        .btn-eval {
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: none;
+            background: var(--accent-emerald);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 140ms ease, transform 120ms ease;
+        }
+
+        .btn-eval:hover {
+            background: var(--accent-emerald-hover);
+        }
+
+        .btn-eval:active {
+            transform: scale(0.98);
+        }
+
+        .feedback-box {
+            border-radius: 14px;
+            background: rgba(2, 6, 23, 0.9);
+            border: 1px solid var(--border-strong);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .feedback-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.75);
+            padding-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .feedback-title {
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .score-value {
+            font-weight: 800;
+            color: #34d399;
+        }
+
+        .feedback-body {
+            font-size: 13px;
+            line-height: 1.55;
+            color: #e2e8f0;
+            white-space: pre-line;
+        }
+
+        .shortcuts-hint {
+            font-size: 11px;
+            color: var(--text-dim);
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .shortcuts-hint strong {
+            color: #cbd5e1;
+        }
+
+        /* Alt Sabit Gezinme Çubuğu */
+        .app-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 20;
+            background: rgba(6, 11, 20, 0.92);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-top: 1px solid var(--border-subtle);
+            padding: 12px 16px;
+        }
+
+        .nav-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-prev {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-pill);
+            color: #e2e8f0;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-prev:hover:not(:disabled) {
+            background: rgba(51, 65, 85, 0.92);
+        }
+
+        .btn-prev:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .btn-next {
+            flex: 1.5;
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            background: var(--accent-sky);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-next:hover {
+            background: var(--accent-sky-hover);
+        }
+    </style>
+</head>
+<body>
+    <header class="app-header">
+        <div class="container">
+            <div class="header-top">
+                <h1 class="app-title">Almanca Konuşma Sınavı Pratik</h1>
+                <div class="badges">
+                    <span id="avgScoreBadge" class="badge badge-score">Ort: -</span>
+                    <span id="headerProgress" class="badge">1/126</span>
+                </div>
+            </div>
+
+            <!-- Yalnızca 7 Tematik Konu (Saat/gün/sıklık/süre ilgili konuların içinde yer alır) -->
+            <div id="topicStrip" class="topic-strip" role="tablist" aria-label="Konular">
+                <button type="button" data-topic="ALL" class="topic-pill active">Tümü (126)</button>
+                <button type="button" data-topic="Sport" class="topic-pill">Sport</button>
+                <button type="button" data-topic="Schule" class="topic-pill">Schule</button>
+                <button type="button" data-topic="Hobbys" class="topic-pill">Hobbys</button>
+                <button type="button" data-topic="Familie" class="topic-pill">Familie</button>
+                <button type="button" data-topic="Haustier" class="topic-pill">Haustier</button>
+                <button type="button" data-topic="Filme und Serien" class="topic-pill">Filme und Serien</button>
+                <button type="button" data-topic="Essen und Trinken" class="topic-pill">Essen und Trinken</button>
+            </div>
+
+            <div class="sub-toolbar">
+                <span class="sub-caption">A1.1 → A1.2 → A2 · 7 PDF Konusu</span>
+                <button id="orderModeBtn" type="button" class="mode-btn">Sıra: Kademeli</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="app-main">
+        <div class="container main-stack">
+            <div class="meta-row">
+                <span id="counterText" class="counter-label">1 / 126</span>
+                <span id="levelText" class="level-pill">Sport · A1.1</span>
+            </div>
+
+            <!-- Soru Kartı -->
+            <section class="glass-card" aria-label="Sınav Sorusu">
+                <div class="card-actions-top">
+                    <button id="listenBtn" type="button" class="btn-sky">
+                        <span id="listenDot" class="status-dot"></span>
+                        <span>Soruyu Dinle</span>
+                    </button>
+                    <button id="toggleTextBtn" type="button" class="btn-ghost">
+                        Yazılı Soruyu Gizle
+                    </button>
+                </div>
+
+                <div class="question-box">
+                    <p id="questionDisplay" class="question-text"></p>
+                    <p id="hiddenQuestionPlaceholder" class="question-hidden-msg hidden">
+                        Yazılı soru gizlendi. "Soruyu Dinle" ile Almanca dinleyip yanıtlamayı deneyebilirsiniz.
+                    </p>
+                </div>
+
+                <div>
+                    <button id="idkBtn" type="button" class="btn-idk">Bilmiyorum</button>
+                    <div id="translationBox" class="translation-box hidden"></div>
+                </div>
+            </section>
+
+            <!-- Mikrofon ve Yerel Yapay Zeka Denetleyici Kartı -->
+            <section class="glass-card" aria-label="Yanıt ve Değerlendirme">
+                <div class="mic-row">
+                    <button id="micToggleBtn" type="button" aria-pressed="false" aria-label="Mikrofonu Aç veya Kapat" class="mic-btn">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                            <line x1="12" y1="19" x2="12" y2="22"></line>
+                        </svg>
+                    </button>
+
+                    <div class="mic-info">
+                        <div class="mic-status-line">
+                            <span id="micLed" class="mic-led"></span>
+                            <p id="micStatusText" class="mic-title">Dinlemek için bir kez dokunun</p>
+                        </div>
+                        <p id="micSubText" class="mic-sub">
+                            Durdurmak için tekrar dokunun veya cevabınızı kutuya yazın.
+                        </p>
+                        <div id="micNoticeBox" class="mic-notice hidden"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="input-header">
+                        <label for="answerInput" class="input-label">Almanca Cevabınız</label>
+                        <button id="clearAnswerBtn" type="button" class="clear-btn">Temizle</button>
+                    </div>
+                    <textarea id="answerInput" class="answer-textarea" placeholder="Mikrofona bir kez dokunup Almanca konuşun veya cevabınızı buraya yazın..."></textarea>
+                </div>
+
+                <div class="action-grid">
+                    <button id="speakAnswerBtn" type="button" class="btn-speak-ans">Cevabımı Seslendir</button>
+                    <button id="checkAnswerBtn" type="button" class="btn-eval">Değerlendir</button>
+                </div>
+
+                <div id="feedbackBox" class="feedback-box hidden">
+                    <div class="feedback-top">
+                        <span class="feedback-title">Yerel Yapay Zeka Denetleyici · A1.1–A2</span>
+                        <span id="scoreText" class="score-value">- / 10</span>
+                    </div>
+                    <p id="correctionText" class="feedback-body"></p>
+                </div>
+
+                <p class="shortcuts-hint">
+                    <strong>Space / M</strong> Mikrofon Aç/Kapa ·
+                    <strong>H</strong> Bilmiyorum ·
+                    <strong>B</strong> Soruyu Dinle ·
+                    <strong>Enter / Ctrl+Enter</strong> Değerlendir ·
+                    <strong>← / →</strong> Soru
+                </p>
+            </section>
+        </div>
+    </main>
+
+    <footer class="app-footer">
+        <div class="container nav-row">
+            <button id="prevBtn" type="button" class="btn-prev">Önceki Soru</button>
+            <button id="nextBtn" type="button" class="btn-next">Sonraki Soru</button>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            "use strict";
+
+            // Yalnızca 7 PDF konusu: Sport, Schule, Hobbys, Familie, Haustier, Filme und Serien, Essen und Trinken
+            // Her konuda A1.1 -> A1.2 -> A2 kademeli 18 soru (toplam 126 soru).
+            // Saat (Uhr, halb...), günler, sıklık (wie oft) ve süre (wie lange) doğrudan ilgili konuların içindedir.
+            const QUESTIONS = [
+                // 1. SPORT (18)
+                { topic: "Sport", level: "A1.1", de: "Machst du gern Sport?", tr: "Spor yapmayı sever misin?", cues: ["mache", "machst", "sport", "gern", "gerne", "ja", "nein", "nicht", "sehr"] },
+                { topic: "Sport", level: "A1.1", de: "Welche Sportart machst du gern?", tr: "Hangi sporu yapmayı seversin?", cues: ["sportart", "sport", "spiele", "spielst", "fußball", "basketball", "volleyball", "tennis", "schwimme", "fahre", "fahrrad", "laufe", "gern", "gerne", "am liebsten"] },
+                { topic: "Sport", level: "A1.1", de: "Was ist dein Lieblingssport?", tr: "En sevdiğin spor nedir?", cues: ["lieblingssport", "sport", "ist", "mein", "fußball", "basketball", "volleyball", "tennis", "schwimmen", "mag", "am liebsten"] },
+                { topic: "Sport", level: "A1.1", de: "Wo machst du Sport?", tr: "Nerede spor yaparsın?", cues: ["mache", "machst", "spiele", "sport", "zu hause", "fitnessstudio", "park", "schule", "turnhalle", "draußen"] },
+                { topic: "Sport", level: "A1.1", de: "Mit wem machst du Sport?", tr: "Kiminle spor yaparsın?", cues: ["mache", "machst", "spiele", "sport", "freund", "freunde", "freunden", "bruder", "schwester", "familie", "allein", "mit"] },
+                { topic: "Sport", level: "A1.1", de: "Kannst du schwimmen und Fahrrad fahren?", tr: "Yüzme ve bisiklet sürme biliyor musun?", cues: ["kann", "kannst", "schwimmen", "fahrrad", "rad", "fahren", "gut", "bisschen", "nicht", "ja", "nein", "natürlich"] },
+                { topic: "Sport", level: "A1.2", de: "Wie oft machst du Sport?", tr: "Ne sıklıkla spor yaparsın?", cues: ["mache", "machst", "sport", "oft", "jeden tag", "tag", "woche", "pro woche", "einmal", "zweimal", "dreimal", "manchmal", "selten", "nie", "mal", "zahl"] },
+                { topic: "Sport", level: "A1.2", de: "Wie lange machst du Sport?", tr: "Ne kadar süre spor yaparsın?", cues: ["mache", "machst", "trainiere", "trainierst", "sport", "stunde", "stunden", "minute", "minuten", "lange", "zahl"] },
+                { topic: "Sport", level: "A1.2", de: "Wann machst du Sport und an welchem Tag hast du Sport in der Schule?", tr: "Ne zaman spor yaparsın ve hangi gün okulda beden eğitimi dersin var?", cues: ["mache", "machst", "habe", "sport", "wochenende", "montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag", "nach der schule", "abend", "abends", "uhr", "zahl"] },
+                { topic: "Sport", level: "A1.2", de: "Was findest du besser: Fußball oder Basketball?", tr: "Hangisini daha iyi buluyorsun: futbol mu basketbol mu?", cues: ["finde", "findest", "besser", "interessanter", "mag", "fußball", "basketball", "beide", "sportarten"] },
+                { topic: "Sport", level: "A1.2", de: "Siehst du gern Sport im Fernsehen?", tr: "Televizyonda spor izlemeyi sever misin?", cues: ["sehe", "siehst", "schaue", "sport", "fernsehen", "gern", "gerne", "nicht", "fußball", "ja", "nein"] },
+                { topic: "Sport", level: "A1.2", de: "Gehst du gern ins Fitnessstudio und bist du sportlich?", tr: "Spor salonuna gitmeyi sever misin ve sportif misin?", cues: ["gehe", "gehst", "bin", "bist", "fitnessstudio", "zu hause", "sportlich", "bisschen", "gern", "gerne", "lieber", "ja", "nein"] },
+                { topic: "Sport", level: "A2", de: "Warum machst du gern Sport?", tr: "Neden spor yapmayı seversin?", cues: ["mache", "machst", "sport", "warum", "weil", "denn", "gesund", "spaß", "fit", "bleiben", "gern", "gerne"] },
+                { topic: "Sport", level: "A2", de: "Warum ist Sport wichtig und was machst du, um gesund zu bleiben?", tr: "Spor neden önemlidir ve sağlıklı kalmak için ne yaparsın?", cues: ["sport", "wichtig", "gesund", "bleiben", "spaß", "fit", "körper", "weil", "denn", "mache", "esse", "trinke", "wasser", "spazieren"] },
+                { topic: "Sport", level: "A2", de: "Was machst du lieber: Sport oder Computerspiele?", tr: "Hangisini tercih edersin: spor mu bilgisayar oyunları mı?", cues: ["mache", "machst", "spiele", "spielst", "lieber", "sport", "computerspiele", "beides"] },
+                { topic: "Sport", level: "A2", de: "Was machst du im Sommer und im Winter gern?", tr: "Yazın ve kışın neler yapmayı seversin?", cues: ["mache", "machst", "sommer", "winter", "gern", "gerne", "schwimme", "fahre", "fahrrad", "ski", "spazieren", "zu hause"] },
+                { topic: "Sport", level: "A2", de: "Um wie viel Uhr trainierst du oder machst du Sport?", tr: "Saat kaçta antrenman yaparsın veya spor yaparsın?", cues: ["trainiere", "trainierst", "mache", "machst", "sport", "uhr", "halb", "viertel", "nachmittags", "abends", "morgens", "um", "zahl"] },
+                { topic: "Sport", level: "A2", de: "Möchtest du eine neue Sportart lernen und hast du einen Lieblingssportler?", tr: "Yeni bir spor dalı öğrenmek ister misin ve en sevdiğin sporcu var mı?", cues: ["möchte", "möchtest", "lernen", "neue", "sportart", "tennis", "basketball", "habe", "kein", "keinen", "lieblingssportler", "ja", "nein"] },
+
+                // 2. SCHULE (18)
+                { topic: "Schule", level: "A1.1", de: "Gehst du gern zur Schule?", tr: "Okula gitmeyi sever misin?", cues: ["gehe", "gehst", "schule", "zur schule", "gern", "gerne", "sehr", "nicht", "ja", "nein"] },
+                { topic: "Schule", level: "A1.1", de: "Wie heißt deine Schule und wo ist sie?", tr: "Okulunun adı nedir ve nerededir?", cues: ["schule", "heißt", "ist", "gymnasium", "stadt", "nähe", "haus", "in", "wo"] },
+                { topic: "Schule", level: "A1.1", de: "Wie viele Schüler gibt es in deiner Klasse?", tr: "Sınıfında kaç öğrenci var?", cues: ["schüler", "klasse", "gibt", "es", "sind", "wir", "viele", "zahl"] },
+                { topic: "Schule", level: "A1.1", de: "Wann beginnt die Schule und wann ist sie zu Ende?", tr: "Okul ne zaman başlıyor ve ne zaman bitiyor?", cues: ["beginnt", "endet", "ist zu ende", "schule", "uhr", "halb", "viertel", "um", "zahl"] },
+                { topic: "Schule", level: "A1.1", de: "Wie kommst du zur Schule?", tr: "Okula nasıl gidersin?", cues: ["komme", "kommst", "fahre", "fährst", "gehe", "gehst", "schule", "zu fuß", "bus", "auto", "fahrrad"] },
+                { topic: "Schule", level: "A1.1", de: "Was hast du in deiner Schultasche und welche Farbe hat sie?", tr: "Okul çantanda neler var ve çantan ne renk?", cues: ["schultasche", "habe", "buch", "bücher", "heft", "hefte", "bleistift", "kugelschreiber", "radiergummi", "farbe", "ist", "schwarz", "blau", "rot"] },
+                { topic: "Schule", level: "A1.2", de: "Wie lange bleibst du in der Schule?", tr: "Okulda ne kadar süre kalırsın?", cues: ["bleibe", "bleibst", "schule", "stunde", "stunden", "bis", "uhr", "lange", "zahl"] },
+                { topic: "Schule", level: "A1.2", de: "Wie oft hast du Deutsch und hast du heute Deutsch?", tr: "Ne sıklıkla Almanca dersin var ve bugün Almanca dersin var mı?", cues: ["deutsch", "habe", "hast", "oft", "woche", "pro woche", "zweimal", "dreimal", "heute", "kein", "mal", "ja", "nein", "zahl"] },
+                { topic: "Schule", level: "A1.2", de: "Was ist dein Lieblingsfach und welche Fächer hast du?", tr: "En sevdiğin ders nedir ve hangi derslerin var?", cues: ["lieblingsfach", "fächer", "fach", "habe", "hast", "mag", "deutsch", "mathematik", "englisch", "musik", "sport", "biologie", "geschichte", "kunst", "physik", "chemie"] },
+                { topic: "Schule", level: "A1.2", de: "Welches Fach magst du und welches Fach magst du nicht?", tr: "Hangi dersi seversin ve hangi dersi sevmezsin?", cues: ["mag", "magst", "nicht", "fach", "deutsch", "mathematik", "englisch", "physik", "geschichte", "sport", "gern", "gerne", "am liebsten"] },
+                { topic: "Schule", level: "A1.2", de: "Was machst du vor der Schule und in der Pause?", tr: "Okuldan önce ve teneffüste ne yaparsın?", cues: ["vor der schule", "in der pause", "pause", "mache", "machst", "frühstücke", "ziehe", "mich", "an", "schultasche", "spiele", "esse", "spreche", "schulhof", "freunde"] },
+                { topic: "Schule", level: "A1.2", de: "Was machst du nach der Schule?", tr: "Okuldan sonra ne yaparsın?", cues: ["nach der schule", "mache", "machst", "hausaufgaben", "spiele", "freunde", "sehe", "fern", "lerne", "deutsch"] },
+                { topic: "Schule", level: "A2", de: "Wie findest du deine Schule und wie ist dein Lehrer oder deine Lehrerin?", tr: "Okulunu nasıl buluyorsun ve öğretmenin nasıl biri?", cues: ["finde", "findest", "schule", "lehrer", "lehrerin", "ist", "sind", "gut", "groß", "schön", "interessant", "nett", "freundlich", "streng", "toll"] },
+                { topic: "Schule", level: "A2", de: "Warum magst du Deutsch und ist Mathematik schwer?", tr: "Almancayı neden seviyorsun ve matematik zor mu?", cues: ["mag", "magst", "deutsch", "warum", "weil", "denn", "interessant", "spaß", "lernen", "mathematik", "ist", "schwer", "einfach", "manchmal", "ja", "nein"] },
+                { topic: "Schule", level: "A2", de: "Was brauchst du für Deutsch und was gibt es in deiner Schule?", tr: "Almanca dersi için nelere ihtiyacın var ve okulunda neler var?", cues: ["brauche", "brauchst", "deutsch", "buch", "heft", "bleistift", "kugelschreiber", "gibt", "es", "schule", "bibliothek", "turnhalle", "schulhof"] },
+                { topic: "Schule", level: "A2", de: "Wie sieht dein Klassenzimmer aus und isst du in der Schule?", tr: "Sınıfın nasıl görünüyor ve okulda yemek yer misin?", cues: ["klassenzimmer", "sieht", "aus", "ist", "groß", "hell", "tische", "stühle", "tafel", "computer", "esse", "isst", "schule", "sandwich", "zu hause", "ja", "nein"] },
+                { topic: "Schule", level: "A2", de: "Lernst du lieber allein oder mit Freunden?", tr: "Yalnız mı yoksa arkadaşlarınla mı çalışmayı tercih edersin?", cues: ["lerne", "lernst", "lieber", "allein", "freunde", "freunden", "gruppe", "gern", "gerne"] },
+                { topic: "Schule", level: "A2", de: "Machst du deine Hausaufgaben und hast du heute viele Hausaufgaben?", tr: "Ödevlerini yapar mısın ve bugün çok ödevin var mı?", cues: ["mache", "machst", "habe", "hast", "hausaufgaben", "jeden tag", "manchmal", "viele", "wenige", "nicht", "heute", "ja", "nein"] },
+
+                // 3. HOBBYS (18)
+                { topic: "Hobbys", level: "A1.1", de: "Was sind deine Hobbys und hast du ein Hobby?", tr: "Hobilerin nelerdir ve bir hobin var mı?", cues: ["hobby", "hobbys", "habe", "hast", "kein", "besonderes", "sind", "musik", "bücher", "tanzen", "schwimmen", "fußball", "gitarre", "ja", "nein"] },
+                { topic: "Hobbys", level: "A1.1", de: "Was machst du gern in deiner Freizeit?", tr: "Boş zamanlarında ne yapmayı seversin?", cues: ["mache", "machst", "freizeit", "gern", "gerne", "höre", "musik", "lese", "bücher", "treffe", "freunde", "spiele", "computerspiele"] },
+                { topic: "Hobbys", level: "A1.1", de: "Was machst du am liebsten?", tr: "En çok ne yapmayı seversin?", cues: ["mache", "machst", "am liebsten", "höre", "musik", "spiele", "fußball", "sehe", "filme", "lese", "bücher"] },
+                { topic: "Hobbys", level: "A1.1", de: "Hörst du gern Musik und welche Musik hörst du gern?", tr: "Müzik dinlemeyi sever misin ve hangi müzikleri dinlemeyi seversin?", cues: ["höre", "hörst", "musik", "gern", "gerne", "sehr", "nicht", "popmusik", "klassische", "türkische", "rockmusik", "ja", "nein"] },
+                { topic: "Hobbys", level: "A1.1", de: "Spielst du ein Instrument und wer ist dein Lieblingssänger oder deine Lieblingssängerin?", tr: "Bir müzik aleti çalar mısın ve en sevdiğin erkek/kadın şarkıcı kim?", cues: ["spiele", "spielst", "instrument", "gitarre", "klavier", "kein", "lieblingssänger", "lieblingssängerin", "ist", "mein", "meine", "ja", "nein"] },
+                { topic: "Hobbys", level: "A1.1", de: "Liest du gern Bücher und was für Bücher liest du gern?", tr: "Kitap okumayı sever misin ve ne tür kitaplar okumayı seversin?", cues: ["lese", "liest", "bücher", "buch", "gern", "gerne", "sehr", "nicht", "manchmal", "romane", "krimis", "märchen", "ja", "nein"] },
+                { topic: "Hobbys", level: "A1.2", de: "Wie oft machst du dein Hobby und wie oft liest du Bücher?", tr: "Hobini ne sıklıkla yaparsın ve ne sıklıkla kitap okursun?", cues: ["mache", "machst", "lese", "liest", "hobby", "bücher", "oft", "jeden tag", "woche", "pro woche", "zweimal", "wochenende", "manchmal", "selten", "nie", "mal", "zahl"] },
+                { topic: "Hobbys", level: "A1.2", de: "Wann hast du Freizeit und was machst du am Wochenende?", tr: "Ne zaman boş zamanın olur ve hafta sonu neler yaparsın?", cues: ["freizeit", "habe", "hast", "wochenende", "abend", "nach der schule", "mache", "machst", "treffe", "freunde", "gehe", "kino", "lese", "bücher", "höre", "musik", "uhr"] },
+                { topic: "Hobbys", level: "A1.2", de: "Wie oft benutzt du das Internet und was machst du am Computer?", tr: "İnterneti ne sıklıkla kullanırsın ve bilgisayarda neler yaparsın?", cues: ["benutze", "benutzt", "internet", "oft", "jeden tag", "manchmal", "mache", "machst", "computer", "spiele", "computerspiele", "sehe", "videos", "lerne", "deutsch", "höre", "musik", "mal"] },
+                { topic: "Hobbys", level: "A1.2", de: "Wie lange machst du dein Hobby an einem Tag?", tr: "Bir günde hobine ne kadar süre ayırırsın?", cues: ["mache", "machst", "hobby", "tag", "stunde", "stunden", "minute", "minuten", "lange", "zahl"] },
+                { topic: "Hobbys", level: "A1.2", de: "Triffst du gern deine Freunde und was machst du mit deinen Freunden?", tr: "Arkadaşlarınla buluşmayı sever misin ve arkadaşlarınla neler yaparsın?", cues: ["treffe", "triffst", "mache", "machst", "freund", "freunde", "freunden", "gern", "gerne", "zusammen", "café", "kino", "spiele", "fußball", "höre", "musik", "spazieren", "ja", "nein"] },
+                { topic: "Hobbys", level: "A1.2", de: "Gehst du gern ins Kino, gehst du gern spazieren und bleibst du gern zu Hause?", tr: "Sinemaya gitmeyi sever misin, yürüyüş yapmayı sever misin ve evde kalmayı sever misin?", cues: ["gehe", "gehst", "bleibe", "bleibst", "kino", "spazieren", "zu hause", "draußen", "gern", "gerne", "sehr", "lieber", "wochenende", "ja", "nein"] },
+                { topic: "Hobbys", level: "A2", de: "Seit wann hast du dieses Hobby?", tr: "Bu hobiyi ne zamandan beri yapıyorsun?", cues: ["seit", "jahr", "jahre", "jahren", "monat", "monate", "kindheit", "hobby", "habe", "hast", "zahl"] },
+                { topic: "Hobbys", level: "A2", de: "Warum magst du dein Hobby und ist dein Hobby teuer?", tr: "Hobini neden seviyorsun ve hobin pahalı mı?", cues: ["mag", "magst", "hobby", "warum", "weil", "denn", "spaß", "interessant", "entspanne", "teuer", "nicht teuer", "geld", "kosten", "ja", "nein"] },
+                { topic: "Hobbys", level: "A2", de: "Was ist besser: allein oder mit Freunden?", tr: "Hangisi daha iyi: yalnız mı arkadaşlarla mı?", cues: ["besser", "schön", "allein", "freund", "freunde", "freunden", "beides", "gern", "lieber"] },
+                { topic: "Hobbys", level: "A2", de: "Was machst du, wenn du Langeweile hast?", tr: "Canın sıkıldığında ne yaparsın?", cues: ["wenn", "langeweile", "habe", "hast", "mache", "machst", "höre", "musik", "lese", "buch", "sehe", "film", "treffe", "freunde"] },
+                { topic: "Hobbys", level: "A2", de: "Möchtest du ein neues Hobby lernen und hast du am Wochenende viel Freizeit?", tr: "Yeni bir hobi öğrenmek ister misin ve hafta sonu çok boş zamanın var mı?", cues: ["möchte", "möchtest", "lernen", "neues", "hobby", "gitarre", "tanzen", "zufrieden", "habe", "hast", "wochenende", "viel", "wenig", "freizeit", "ja", "nein"] },
+                { topic: "Hobbys", level: "A2", de: "Was machst du im Sommer gern und was machst du im Winter gern?", tr: "Yazın ne yapmayı seversin ve kışın ne yapmayı seversin?", cues: ["mache", "machst", "sommer", "winter", "gern", "gerne", "schwimme", "fahre", "fahrrad", "meer", "lese", "bücher", "sehe", "filme", "trinke", "tee", "höre", "musik"] },
+
+                // 4. FAMILIE (18)
+                { topic: "Familie", level: "A1.1", de: "Hast du Geschwister?", tr: "Kardeşlerin var mı?", cues: ["habe", "hast", "geschwister", "bruder", "schwester", "einzelkind", "kein", "keine", "ja", "nein", "zahl"] },
+                { topic: "Familie", level: "A1.1", de: "Wie viele Personen gibt es in deiner Familie?", tr: "Ailende kaç kişi var?", cues: ["personen", "familie", "gibt", "es", "sind", "wir", "zahl"] },
+                { topic: "Familie", level: "A1.1", de: "Wie heißt deine Mutter und wie heißt dein Vater?", tr: "Annenin adı ne ve babanın adı ne?", cues: ["mutter", "vater", "heißt", "name", "ist", "meine", "mein"] },
+                { topic: "Familie", level: "A1.1", de: "Wie alt ist deine Mutter und wie alt ist dein Vater?", tr: "Annen kaç yaşında ve baban kaç yaşında?", cues: ["mutter", "vater", "ist", "jahre", "jahr", "alt", "meine", "mein", "zahl"] },
+                { topic: "Familie", level: "A1.1", de: "Wo wohnt deine Familie?", tr: "Ailen nerede yaşıyor?", cues: ["familie", "wohnt", "wohnen", "in", "stadt", "dorf", "meine"] },
+                { topic: "Familie", level: "A1.1", de: "Hast du eine große Familie und hast du Großeltern?", tr: "Kalabalık bir ailen var mı ve büyükanne-büyükbaban var mı?", cues: ["habe", "hast", "große", "klein", "familie", "großeltern", "oma", "opa", "großmutter", "großvater", "ja", "nein"] },
+                { topic: "Familie", level: "A1.2", de: "Was ist deine Mutter von Beruf und was ist dein Vater von Beruf?", tr: "Annenin mesleği ne ve babanın mesleği ne?", cues: ["mutter", "vater", "beruf", "von beruf", "ist", "lehrerin", "lehrer", "ärztin", "arzt", "hausfrau", "ingenieur", "meine", "mein"] },
+                { topic: "Familie", level: "A1.2", de: "Wie heißt dein Bruder und wie alt ist deine Schwester?", tr: "Erkek kardeşinin adı ne ve kız kardeşin kaç yaşında?", cues: ["bruder", "schwester", "heißt", "ist", "jahre", "jahr", "alt", "mein", "meine", "zahl"] },
+                { topic: "Familie", level: "A1.2", de: "Was macht dein Bruder und gehst du gut mit deinen Geschwistern aus?", tr: "Erkek kardeşin ne yapıyor ve kardeşlerinle iyi anlaşır mısın?", cues: ["bruder", "macht", "ist", "schüler", "arbeitet", "gehe", "gehst", "aus", "verstehen", "uns", "gut", "streiten", "geschwister", "ja", "nein"] },
+                { topic: "Familie", level: "A1.2", de: "Wie ist deine Mutter und wie ist dein Vater?", tr: "Annen nasıl biridir ve baban nasıl biridir?", cues: ["mutter", "vater", "ist", "nett", "freundlich", "liebevoll", "lustig", "ruhig", "hilfsbereit", "streng", "meine", "mein"] },
+                { topic: "Familie", level: "A1.2", de: "Was machst du mit deiner Familie und was macht ihr am Wochenende?", tr: "Ailenle ne yaparsın ve hafta sonları neler yaparsınız?", cues: ["mache", "machst", "macht", "familie", "wochenende", "essen", "zusammen", "sehen", "fern", "spazieren", "besuchen", "großeltern", "verwandten", "kino", "wir"] },
+                { topic: "Familie", level: "A1.2", de: "Esst ihr zusammen zu Abend und um wie viel Uhr esst ihr?", tr: "Akşam yemeğini birlikte yer misiniz ve saat kaçta yersiniz?", cues: ["essen", "esst", "zusammen", "zu abend", "abendessen", "jeden abend", "manchmal", "uhr", "halb", "abends", "um", "ja", "nein", "zahl"] },
+                { topic: "Familie", level: "A2", de: "Besuchst du oft deine Großeltern und wie oft triffst du deine Verwandten?", tr: "Büyükanne ve büyükbabanı sık ziyaret eder misin ve akrabalarınla ne sıklıkla buluşursun?", cues: ["besuche", "besuchst", "treffe", "triffst", "treffen", "uns", "großeltern", "oma", "opa", "verwandte", "verwandten", "oft", "selten", "manchmal", "woche", "monat", "wochenende", "mal", "ja", "nein"] },
+                { topic: "Familie", level: "A2", de: "Hast du Cousins und Cousinen?", tr: "Erkek ve kız kuzenlerin var mı?", cues: ["habe", "hast", "keine", "viele", "cousins", "cousinen", "ja", "nein", "zahl"] },
+                { topic: "Familie", level: "A2", de: "Wer ist dein Lieblingsmensch in der Familie und warum?", tr: "Ailende en sevdiğin kişi kim ve neden?", cues: ["lieblingsmensch", "familie", "ist", "mutter", "vater", "bruder", "schwester", "oma", "opa", "warum", "weil", "denn", "nett", "liebevoll", "hilfsbereit"] },
+                { topic: "Familie", level: "A2", de: "Warum liebst du deine Familie?", tr: "Aileni neden seviyorsun?", cues: ["liebe", "liebst", "familie", "warum", "weil", "denn", "immer", "da", "nett", "freundlich", "liebevoll", "hilfsbereit", "zusammen"] },
+                { topic: "Familie", level: "A2", de: "An welchen Tagen verbringst du viel Zeit mit deiner Familie?", tr: "Hangi günlerde ailenle çok vakit geçirirsin?", cues: ["zeit", "verbringe", "verbringst", "familie", "montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag", "wochenende", "ferien", "tag", "tage", "viel"] },
+                { topic: "Familie", level: "A2", de: "Wie lange bleibt ihr am Wochenende zusammen?", tr: "Hafta sonu ne kadar süre birlikte kalırsınız?", cues: ["bleiben", "bleibt", "wochenende", "zusammen", "stunde", "stunden", "tag", "tage", "lange", "zahl"] },
+
+                // 5. HAUSTIER (18)
+                { topic: "Haustier", level: "A1.1", de: "Hast du ein Haustier?", tr: "Evcil hayvanın var mı?", cues: ["habe", "hast", "kein", "haustier", "hund", "katze", "kaninchen", "papagei", "möchte", "ja", "nein"] },
+                { topic: "Haustier", level: "A1.1", de: "Hast du einen Hund oder eine Katze?", tr: "Köpeğin mi var yoksa kedin mi?", cues: ["habe", "hast", "hund", "katze", "kein", "keine", "ja", "nein"] },
+                { topic: "Haustier", level: "A1.1", de: "Wie heißt dein Haustier und wie alt ist es?", tr: "Evcil hayvanının adı ne ve kaç yaşında?", cues: ["haustier", "hund", "katze", "heißt", "ist", "jahre", "jahr", "alt", "mein", "meine", "zahl"] },
+                { topic: "Haustier", level: "A1.1", de: "Welche Farbe hat dein Haustier und ist es groß oder klein?", tr: "Evcil hayvanın ne renk ve büyük mü küçük mü?", cues: ["farbe", "haustier", "hund", "katze", "ist", "braun", "weiß", "grau", "schwarz", "groß", "klein", "mein", "meine"] },
+                { topic: "Haustier", level: "A1.1", de: "Magst du Tiere und was ist dein Lieblingstier?", tr: "Hayvanları sever misin ve en sevdiğin hayvan nedir?", cues: ["mag", "magst", "liebe", "tiere", "lieblingstier", "ist", "hund", "katze", "pferd", "vogel", "elefant", "ja", "nein"] },
+                { topic: "Haustier", level: "A1.1", de: "Was frisst dein Haustier und was trinkt es?", tr: "Evcil hayvanın ne yer ve ne içer?", cues: ["frisst", "trinkt", "haustier", "hund", "katze", "fleisch", "hundefutter", "katzenfutter", "wasser", "milch", "mein", "meine"] },
+                { topic: "Haustier", level: "A1.2", de: "Wie ist dein Haustier und ist es ruhig oder aktiv?", tr: "Evcil hayvanın nasıl biridir ve sakin mi yoksa hareketli mi?", cues: ["haustier", "hund", "katze", "ist", "süß", "schön", "ruhig", "aktiv", "freundlich", "lustig", "lieb", "schnell", "langsam", "dick", "dünn", "mein", "meine"] },
+                { topic: "Haustier", level: "A1.2", de: "Spielt dein Haustier gern und gehst du mit deinem Hund spazieren?", tr: "Evcil hayvanın oyun oynamayı sever mi ve köpeğinle yürüyüşe çıkar mısın?", cues: ["spielt", "gehe", "gehst", "haustier", "hund", "katze", "gern", "gerne", "ball", "spazieren", "jeden tag", "wochenende", "kein", "ja", "nein"] },
+                { topic: "Haustier", level: "A1.2", de: "Wer füttert dein Haustier und wer kümmert sich um dein Haustier?", tr: "Evcil hayvanını kim besler ve evcil hayvanınla kim ilgilenir?", cues: ["füttere", "füttert", "kümmere", "kümmert", "mich", "sich", "um", "haustier", "hund", "katze", "ich", "mutter", "familie", "wir", "zusammen", "mein", "meine"] },
+                { topic: "Haustier", level: "A1.2", de: "Wie oft fütterst du dein Haustier?", tr: "Evcil hayvanını ne sıklıkla beslersin?", cues: ["füttere", "fütterst", "haustier", "hund", "katze", "oft", "einmal", "zweimal", "dreimal", "tag", "morgen", "jeden morgen", "jeden tag", "mal", "zahl"] },
+                { topic: "Haustier", level: "A1.2", de: "Wie lange gehst du mit einem Hund spazieren?", tr: "Bir köpekle yürüyüşe çıktığında ne kadar süre yürürsün?", cues: ["gehe", "gehst", "spazieren", "hund", "haustier", "minute", "minuten", "stunde", "stunden", "lange", "zahl"] },
+                { topic: "Haustier", level: "A1.2", de: "Möchtest du ein Haustier haben und welches Haustier möchtest du haben?", tr: "Evcil hayvanın olsun ister misin ve hangi evcil hayvana sahip olmak istersin?", cues: ["möchte", "möchtest", "haben", "kein", "haustier", "hund", "katze", "papagei", "kaninchen", "ja", "nein"] },
+                { topic: "Haustier", level: "A2", de: "Warum hast du kein Haustier oder warum magst du Tiere?", tr: "Neden evcil hayvanın yok ya da neden hayvanları seversin?", cues: ["warum", "weil", "denn", "habe", "kein", "haustier", "tiere", "mag", "magst", "zeit", "wohnung", "klein", "eltern", "allergie", "süß", "lieb"] },
+                { topic: "Haustier", level: "A2", de: "Um wie viel Uhr fütterst du morgens oder abends ein Haustier?", tr: "Sabahları veya akşamları bir evcil hayvanı saat kaçta beslersin?", cues: ["füttere", "fütterst", "haustier", "hund", "katze", "uhr", "halb", "viertel", "morgens", "abends", "um", "zahl"] },
+                { topic: "Haustier", level: "A2", de: "Welches Tier ist groß und welches Tier ist klein?", tr: "Hangi hayvan büyüktür ve hangi hayvan küçüktür?", cues: ["tier", "ist", "groß", "klein", "elefant", "giraffe", "pferd", "maus", "hamster", "vogel", "hund", "katze"] },
+                { topic: "Haustier", level: "A2", de: "Ist dein Haustier lieb und wie verbringst du die Zeit mit ihm?", tr: "Evcil hayvanın sevecen mi ve onunla zamanını nasıl geçirirsin?", cues: ["ist", "lieb", "süß", "haustier", "hund", "katze", "zeit", "spiele", "spazieren", "gern", "gerne", "ja", "nein"] },
+                { topic: "Haustier", level: "A2", de: "An welchen Tagen hast du viel Zeit für ein Haustier?", tr: "Hangi günlerde bir evcil hayvan için çok vaktin olur?", cues: ["zeit", "habe", "hast", "haustier", "hund", "montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag", "wochenende", "tag", "tage", "viel"] },
+                { topic: "Haustier", level: "A2", de: "Warum finden manche Menschen Tiere gefährlich und andere sehr freundlich?", tr: "Bazı insanlar hayvanları neden tehlikeli, bazıları ise çok arkadaş canlısı bulur?", cues: ["tiere", "gefährlich", "freundlich", "süß", "lieb", "warum", "weil", "denn", "groß", "angst", "spielen"] },
+
+                // 6. FILME UND SERIEN (18)
+                { topic: "Filme und Serien", level: "A1.1", de: "Siehst du gern Filme oder Serien?", tr: "Film veya dizi izlemeyi sever misin?", cues: ["sehe", "siehst", "schaue", "filme", "film", "serien", "serie", "gern", "gerne", "sehr", "nicht", "ja", "nein"] },
+                { topic: "Filme und Serien", level: "A1.1", de: "Was ist dein Lieblingsfilm und was ist deine Lieblingsserie?", tr: "Favori filmin nedir ve favori dizin nedir?", cues: ["lieblingsfilm", "lieblingsserie", "film", "serie", "ist", "heißt", "mein", "meine", "lustig", "interessant", "spannend", "super", "toll"] },
+                { topic: "Filme und Serien", level: "A1.1", de: "Was für Filme magst du und was für Filme magst du nicht?", tr: "Ne tür filmleri seversin ve ne tür filmleri sevmezsin?", cues: ["mag", "magst", "nicht", "keine", "filme", "komödien", "actionfilme", "horrorfilme", "krimis", "dokumentationen", "liebesfilme", "zeichentrickfilme", "gruselig"] },
+                { topic: "Filme und Serien", level: "A1.1", de: "Wann siehst du Filme oder Serien?", tr: "Film veya dizileri ne zaman izlersin?", cues: ["sehe", "siehst", "schaue", "filme", "serien", "meistens", "abends", "abend", "wochenende", "nachmittags", "uhr"] },
+                { topic: "Filme und Serien", level: "A1.1", de: "Wo siehst du Filme: im Kino oder zu Hause?", tr: "Filmleri nerede izlersin: sinemada mı evde mi?", cues: ["sehe", "siehst", "gehe", "filme", "kino", "im kino", "zu hause", "sofa", "leinwand", "lieber", "gern"] },
+                { topic: "Filme und Serien", level: "A1.1", de: "Mit wem siehst du Filme und was isst oder trinkst du beim Film?", tr: "Filmleri kiminle izlersin ve film sırasında ne yiyip içersin?", cues: ["sehe", "siehst", "esse", "isst", "trinke", "trinkst", "filme", "freund", "freunde", "freunden", "familie", "allein", "popcorn", "chips", "cola", "tee", "mit"] },
+                { topic: "Filme und Serien", level: "A1.2", de: "Wie oft siehst du Filme und gehst du oft ins Kino?", tr: "Ne sıklıkla film izlersin ve sık sık sinemaya gider misin?", cues: ["sehe", "siehst", "gehe", "gehst", "filme", "film", "kino", "oft", "manchmal", "selten", "einmal", "zweimal", "woche", "monat", "mal", "teuer", "ja", "nein", "zahl"] },
+                { topic: "Filme und Serien", level: "A1.2", de: "Wie viele Stunden siehst du pro Tag fern?", tr: "Günde kaç saat televizyon izlersin?", cues: ["sehe", "siehst", "fern", "fernsehen", "stunde", "stunden", "tag", "pro tag", "zahl"] },
+                { topic: "Filme und Serien", level: "A1.2", de: "Was siehst du lieber: Filme oder Serien?", tr: "Hangisini izlemeyi tercih edersin: film mi dizi mi?", cues: ["sehe", "siehst", "lieber", "filme", "film", "serien", "serie", "kurz", "spannend", "weil"] },
+                { topic: "Filme und Serien", level: "A1.2", de: "Schaust du Filme auf Deutsch oder mit Untertiteln?", tr: "Filmleri Almanca mı yoksa altyazılı mı izliyorsun?", cues: ["schaue", "sehe", "filme", "deutsch", "türkisch", "englisch", "untertiteln", "mit untertiteln", "manchmal", "ja", "nein"] },
+                { topic: "Filme und Serien", level: "A1.2", de: "Wer ist dein Lieblingsschauspieler oder deine Lieblingsschauspielerin?", tr: "Favori erkek veya kadın oyuncun kim?", cues: ["lieblingsschauspieler", "lieblingsschauspielerin", "ist", "mein", "meine", "finde", "findest", "gut", "cool", "toll"] },
+                { topic: "Filme und Serien", level: "A1.2", de: "Wie findest du den Film oder die Serie und an welchem Tag schaust du sie?", tr: "Filmi veya diziyi nasıl buluyorsun ve hangi gün izliyorsun?", cues: ["finde", "findest", "film", "serie", "gut", "langweilig", "cool", "super", "toll", "spannend", "lustig", "montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag", "wochenende"] },
+                { topic: "Filme und Serien", level: "A2", de: "Wann warst du das letzte Mal im Kino?", tr: "En son ne zaman sinemadaydın?", cues: ["war", "letzte mal", "kino", "wann", "gesehen", "habe", "film", "woche", "monat", "vor"] },
+                { topic: "Filme und Serien", level: "A2", de: "Warum siehst du lieber Filme oder Serien?", tr: "Neden film veya dizi izlemeyi tercih edersin?", cues: ["sehe", "siehst", "lieber", "filme", "serien", "warum", "weil", "denn", "spannend", "lustig", "langweilig", "interessant"] },
+                { topic: "Filme und Serien", level: "A2", de: "Um wie viel Uhr fängst du abends meistens an, einen Film oder eine Serie zu schauen?", tr: "Akşamları genellikle saat kaçta film veya dizi izlemeye başlarsın?", cues: ["fange", "fängst", "an", "schaue", "sehe", "film", "serie", "uhr", "halb", "viertel", "abends", "wochenende", "um", "zahl"] },
+                { topic: "Filme und Serien", level: "A2", de: "Wie lange schaust du an einem Abend Filme und Serien?", tr: "Bir akşamda ne kadar süre film ve dizi izlersin?", cues: ["schaue", "sehe", "filme", "serien", "abend", "tag", "stunde", "stunden", "minute", "minuten", "lange", "zahl"] },
+                { topic: "Filme und Serien", level: "A2", de: "Was ist dein Lieblingsgenre und warum magst du es?", tr: "Favori türün nedir ve neden seversin?", cues: ["lieblingsgenre", "genre", "ist", "komödie", "actionfilm", "krimi", "drama", "science-fiction", "warum", "weil", "denn", "spannend", "lustig"] },
+                { topic: "Filme und Serien", level: "A2", de: "Warum gehen manche Menschen gern ins Kino?", tr: "Bazı insanlar neden sinemaya gitmeyi sever?", cues: ["kino", "zu hause", "schaue", "sehe", "gehe", "warum", "weil", "denn", "leinwand", "teuer", "bequem", "freunde", "lieber"] },
+
+                // 7. ESSEN UND TRINKEN (18)
+                { topic: "Essen und Trinken", level: "A1.1", de: "Was isst du gern und was ist dein Lieblingsessen?", tr: "Ne yemeyi seversin ve favori yemeğin nedir?", cues: ["esse", "isst", "lieblingsessen", "essen", "ist", "mein", "gern", "gerne", "sehr", "pizza", "nudeln", "salat", "fisch", "gemüse", "suppe", "reis", "fleisch", "lecker"] },
+                { topic: "Essen und Trinken", level: "A1.1", de: "Was trinkst du gern und was ist dein Lieblingsgetränk?", tr: "Ne içmeyi seversin ve favori içeceğin nedir?", cues: ["trinke", "trinkst", "lieblingsgetränk", "getränk", "ist", "mein", "gern", "gerne", "wasser", "tee", "kaffee", "orangensaft", "saft", "milch"] },
+                { topic: "Essen und Trinken", level: "A1.1", de: "Was isst du zum Frühstück und frühstückst du jeden Tag?", tr: "Kahvaltıda ne yersin ve her gün kahvaltı yapar mısın?", cues: ["frühstück", "zum frühstück", "frühstücke", "frühstückst", "esse", "isst", "trinke", "brot", "brötchen", "käse", "ei", "oliven", "tee", "kaffee", "jeden tag", "uhr", "ja", "nein", "zahl"] },
+                { topic: "Essen und Trinken", level: "A1.1", de: "Was isst du zu Mittag und was isst du zu Abend?", tr: "Öğle yemeğinde ne yersin ve akşam yemeğinde ne yersin?", cues: ["zu mittag", "mittagessen", "zu abend", "abendessen", "esse", "isst", "oft", "meistens", "suppe", "reis", "sandwich", "fleisch", "hähnchen", "kartoffeln", "gemüse", "salat"] },
+                { topic: "Essen und Trinken", level: "A1.1", de: "Wann isst du zu Abend?", tr: "Akşam yemeğini ne zaman yersin?", cues: ["esse", "isst", "zu abend", "abendessen", "uhr", "halb", "viertel", "abends", "meistens", "um", "zahl"] },
+                { topic: "Essen und Trinken", level: "A1.1", de: "Was isst oder trinkst du nicht gern?", tr: "Ne yemeyi veya içmeyi sevmezsin?", cues: ["esse", "isst", "trinke", "trinkst", "nicht gern", "kein", "keine", "keinen", "spinat", "pilze", "kaffee", "milch", "fleisch", "fisch"] },
+                { topic: "Essen und Trinken", level: "A1.2", de: "Kannst du gut kochen und kochst du selbst oder gehst du ins Restaurant?", tr: "İyi yemek yapabilir misin ve kendin mi pişirirsin yoksa restorana mı gidersin?", cues: ["kann", "kannst", "koche", "kochst", "kochen", "selbst", "zu hause", "gehe", "gehst", "restaurant", "gut", "gern", "gerne", "wochenende", "ja", "nein"] },
+                { topic: "Essen und Trinken", level: "A1.2", de: "Mit wem isst du gern und isst du gern Fast Food?", tr: "Kiminle yemek yemeyi seversin ve fast food yemeyi sever misin?", cues: ["esse", "isst", "mag", "gern", "gerne", "am liebsten", "familie", "freund", "freunde", "freunden", "fast food", "hamburger", "pommes", "gesund", "manchmal", "mit", "ja", "nein"] },
+                { topic: "Essen und Trinken", level: "A1.2", de: "Bist du Vegetarier oder Vegetarierin?", tr: "Vejetaryen misin?", cues: ["bin", "vegetarier", "vegetarierin", "kein", "keinen", "fleisch", "fisch", "alles", "ja", "nein"] },
+                { topic: "Essen und Trinken", level: "A1.2", de: "Was möchtest du im Restaurant bestellen?", tr: "Restoranda ne sipariş vermek istersin?", cues: ["möchte", "möchtest", "bestellen", "pizza", "wasser", "glas", "suppe", "salat", "bitte"] },
+                { topic: "Essen und Trinken", level: "A1.2", de: "Wie oft gehst du ins Restaurant und wie oft trinkst du Kaffee oder Tee?", tr: "Ne sıklıkla restorana gidersin ve ne sıklıkla kahve veya çay içersin?", cues: ["gehe", "gehst", "trinke", "trinkst", "restaurant", "kaffee", "tee", "oft", "manchmal", "selten", "woche", "monat", "tag", "mal", "zahl"] },
+                { topic: "Essen und Trinken", level: "A1.2", de: "Wie lange dauert es, wenn du ein Essen kochst?", tr: "Bir yemek pişirdiğinde ne kadar sürer?", cues: ["dauert", "koche", "kochst", "essen", "minute", "minuten", "stunde", "stunden", "lange", "zahl"] },
+                { topic: "Essen und Trinken", level: "A2", de: "An welchen Tagen esst ihr besonders gern gemeinsam oder geht ins Restaurant?", tr: "Hangi günlerde özellikle birlikte yemek yemeyi veya restorana gitmeyi seversiniz?", cues: ["essen", "esst", "gehe", "gehst", "gemeinsam", "zusammen", "restaurant", "montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag", "wochenende", "tag", "tage", "gern"] },
+                { topic: "Essen und Trinken", level: "A2", de: "Warum schmeckt dir dein Lieblingsessen und was isst du für eine gesunde Ernährung?", tr: "Favori yemeğin sana neden lezzetli gelir ve sağlıklı beslenme için neler yersin?", cues: ["schmeckt", "lecker", "warum", "weil", "denn", "lieblingsessen", "esse", "isst", "gesund", "gesunde", "ernährung", "obst", "gemüse", "wasser", "salat", "frisch"] },
+                { topic: "Essen und Trinken", level: "A2", de: "Was hast du gestern gegessen?", tr: "Dün ne yedin?", cues: ["gestern", "gegessen", "habe", "suppe", "reis", "nudeln", "pizza", "fleisch", "salat", "brot"] },
+                { topic: "Essen und Trinken", level: "A2", de: "Wie oft frühstückst du unter der Woche und am Wochenende?", tr: "Hafta içi ve hafta sonu ne sıklıkla kahvaltı yaparsın?", cues: ["frühstücke", "frühstückst", "frühstück", "woche", "wochenende", "oft", "jeden tag", "manchmal", "selten", "immer", "mal"] },
+                { topic: "Essen und Trinken", level: "A2", de: "Wie viele Gläser Wasser trinkst du am Tag?", tr: "Günde kaç bardak su içersin?", cues: ["trinke", "trinkst", "wasser", "glas", "gläser", "tag", "pro tag", "zahl"] },
+                { topic: "Essen und Trinken", level: "A2", de: "Warum ist gesundes Essen wichtig und was isst du lieber: süß oder salzig?", tr: "Sağlıklı yiyecekler neden önemli ve neyi tercih edersin: tatlı mı tuzlu mu?", cues: ["gesund", "gesundes", "essen", "wichtig", "warum", "weil", "denn", "körper", "fit", "esse", "isst", "lieber", "süß", "salzig", "kuchen", "käse"] }
+            ];
+
+            const KNOWN_VERBS = new Set([
+                "bin", "bist", "ist", "sind", "seid", "war", "warst", "waren", "wart", "gewesen",
+                "habe", "hast", "hat", "haben", "habt", "hatte", "hattest", "hatten", "gehabt",
+                "werde", "wirst", "wird", "werden", "werdet", "wurde", "wurden", "geworden",
+                "kann", "kannst", "können", "könnt", "konnte", "konnten", "gekonnt",
+                "muss", "musst", "müssen", "müsst", "musste", "mussten", "gemusst",
+                "will", "willst", "wollen", "wollt", "wollte", "wollten", "gewollt",
+                "soll", "sollst", "sollen", "sollt", "sollte", "sollten", "gesollt",
+                "darf", "darfst", "dürfen", "dürft", "durfte", "durften", "gedurft",
+                "mag", "magst", "mögen", "mögt", "mochte", "mochten", "gemocht",
+                "möchte", "möchtest", "möchten", "möchtet",
+                "heiße", "heißt", "heißen", "hieß", "geheißen",
+                "komme", "kommst", "kommt", "kommen", "kam", "kamen", "gekommen",
+                "wohne", "wohnst", "wohnt", "wohnen", "wohnte", "gewohnt",
+                "gehe", "gehst", "geht", "gehen", "ging", "gingen", "gegangen",
+                "fahre", "fährst", "fährt", "fahren", "fahrt", "fuhr", "fuhren", "gefahren",
+                "mache", "machst", "macht", "machen", "machte", "gemacht",
+                "spiele", "spielst", "spielt", "spielen", "spielte", "gespielt",
+                "esse", "isst", "essen", "esst", "aß", "gegessen",
+                "trinke", "trinkst", "trinkt", "trinken", "trank", "getrunken",
+                "koche", "kochst", "kocht", "kochen", "kochte", "gekocht",
+                "bestelle", "bestellst", "bestellt", "bestellen", "bestellte",
+                "lerne", "lernst", "lernt", "lernen", "lernte", "gelernt",
+                "arbeite", "arbeitest", "arbeitet", "arbeiten", "arbeitete", "gearbeitet",
+                "schlafe", "schläfst", "schläft", "schlafen", "schlief", "geschlafen",
+                "stehe", "stehst", "steht", "stehen", "stand", "gestanden",
+                "bleibe", "bleibst", "bleibt", "bleiben", "blieb", "geblieben",
+                "sehe", "siehst", "sieht", "sehen", "sah", "gesehen",
+                "schaue", "schaust", "schaut", "schauen", "schaute", "geschaut",
+                "höre", "hörst", "hört", "hören", "hörte", "gehört",
+                "lese", "liest", "lesen", "las", "gelesen",
+                "besuche", "besuchst", "besucht", "besuchen", "besuchte",
+                "treffe", "triffst", "trifft", "treffen", "traf", "getroffen",
+                "verbringe", "verbringst", "verbringt", "verbringen", "verbrachte", "verbracht",
+                "brauche", "brauchst", "braucht", "brauchen", "brauchte", "gebraucht",
+                "beginnt", "beginnen", "begann", "begonnen", "endet", "enden",
+                "füttere", "fütterst", "füttert", "füttern", "gefüttert",
+                "kümmere", "kümmerst", "kümmert", "kümmern", "gekümmert",
+                "frisst", "fressen", "fraß", "gefressen",
+                "schmeckt", "schmecken", "schmeckte", "geschmeckt",
+                "dauert", "dauern", "dauerte", "gedauert",
+                "finde", "findest", "findet", "finden", "fand", "gefunden",
+                "benutze", "benutzt", "benutzen", "benutzte", "benutzt",
+                "trainiere", "trainierst", "trainiert", "trainieren", "trainiert"
+            ]);
+
+            const GERMAN_VOCAB = new Set([
+                ...KNOWN_VERBS,
+                "ich", "du", "er", "sie", "es", "wir", "ihr", "man", "mich", "mir", "dich", "dir", "uns", "euch", "sich",
+                "mein", "meine", "meinen", "meinem", "meiner", "meines",
+                "dein", "deine", "deinen", "deinem", "deiner", "deines",
+                "sein", "seine", "seinen", "seinem", "seiner", "seines",
+                "ihr", "ihre", "ihren", "ihrem", "ihrer", "ihres",
+                "unser", "unsere", "unseren", "unserem", "unserer", "unseres",
+                "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "einer", "eines",
+                "kein", "keine", "keinen", "keinem", "keiner", "keines",
+                "nicht", "und", "oder", "aber", "weil", "denn", "dass", "wenn", "wann", "wie", "wo", "warum", "seit",
+                "um", "am", "im", "zum", "zur", "in", "auf", "mit", "für", "von", "zu", "bei", "nach", "vor", "an", "bis",
+                "gern", "gerne", "lieber", "am liebsten", "sehr", "viel", "viele", "wenig", "manchmal", "oft", "selten", "immer", "nie",
+                "heute", "morgen", "gestern", "jetzt", "dann", "danach", "uhr", "halb", "viertel",
+                "stunde", "stunden", "minute", "minuten", "tag", "tage", "woche", "wochen", "wochenende", "monat", "monate", "jahr", "jahre", "kindheit",
+                "ja", "nein", "gut", "schlecht", "schön", "toll", "super", "cool", "gesund", "krank", "müde", "groß", "klein", "teuer", "ruhig", "aktiv", "lieb", "süß", "lustig", "spannend", "langweilig", "gruselig", "interessant", "schwer", "einfach", "nett", "freundlich", "liebevoll", "hilfsbereit", "streng", "lecker", "frisch", "süß", "salzig",
+                "sommer", "winter", "meer", "sport", "sportart", "lieblingssport", "fußball", "basketball", "volleyball", "tennis", "schwimmen", "fahrrad", "rad", "ski", "fitnessstudio", "park", "turnhalle", "sportlich", "computerspiele", "lieblingssportler",
+                "schule", "klassenzimmer", "schultasche", "lehrer", "lehrerin", "schüler", "klasse", "pause", "schulhof", "hausaufgaben", "fach", "fächer", "lieblingsfach", "deutsch", "mathematik", "englisch", "musik", "biologie", "geschichte", "kunst", "physik", "chemie", "buch", "bücher", "heft", "hefte", "bleistift", "kugelschreiber", "radiergummi", "bibliothek", "tafel", "computer", "tische", "stühle", "sandwich", "gruppe", "allein",
+                "hobby", "hobbys", "freizeit", "tanzen", "gitarre", "klavier", "instrument", "lieblingssänger", "lieblingssängerin", "romane", "krimis", "märchen", "internet", "videos", "café", "kino", "draußen", "langeweile", "geld", "beides",
+                "familie", "mutter", "vater", "eltern", "geschwister", "bruder", "schwester", "einzelkind", "personen", "großeltern", "oma", "opa", "großmutter", "großvater", "verwandte", "verwandten", "cousins", "cousinen", "beruf", "lehrerin", "lehrer", "ärztin", "arzt", "hausfrau", "ingenieur", "zeit", "ferien", "lieblingsmensch", "zusammen",
+                "haustier", "haustiere", "hund", "katze", "kaninchen", "papagei", "tiere", "lieblingstier", "pferd", "vogel", "elefant", "giraffe", "maus", "hamster", "fleisch", "hundefutter", "katzenfutter", "wasser", "milch", "ball", "wohnung", "allergie", "gefährlich",
+                "film", "filme", "serie", "serien", "lieblingsfilm", "lieblingsserie", "komödien", "actionfilme", "horrorfilme", "dokumentationen", "liebesfilme", "zeichentrickfilme", "sofa", "leinwand", "popcorn", "chips", "cola", "tee", "untertiteln", "lieblingsschauspieler", "lieblingsschauspielerin", "lieblingsgenre", "genre", "abend", "abends", "morgens", "nachmittags",
+                "essen", "trinken", "lieblingsessen", "lieblingsgetränk", "frühstück", "mittagessen", "abendessen", "brot", "brötchen", "käse", "ei", "oliven", "suppe", "reis", "hähnchen", "kartoffeln", "gemüse", "salat", "fisch", "spinat", "pilze", "kaffee", "orangensaft", "saft", "selbst", "restaurant", "fast food", "hamburger", "pommes", "vegetarier", "vegetarierin", "pizza", "glas", "gläser", "ernährung", "obst", "kuchen", "montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag"
+            ]);
+
+            const TURKISH_CUES = new Set([
+                "evet", "hayır", "spor", "okul", "ders", "hobi", "hobim", "hobilerim",
+                "aile", "annem", "babam", "kardeşim", "kedi", "köpek", "hayvan",
+                "film", "dizi", "yemek", "içmek", "severim", "seviyorum", "yapıyorum",
+                "oynuyorum", "gidiyorum", "saat", "günde", "haftada", "çünkü", "ama",
+                "bilmiyorum", "neden", "nasıl", "zaman", "kaç", "var", "yok", "değil", "ile", "ben", "sen", "biz"
+            ]);
+
+            const TOPIC_POOLS = {
+                "Sport": ["sport", "sportart", "lieblingssport", "fußball", "basketball", "volleyball", "tennis", "schwimmen", "fahrrad", "fitnessstudio", "trainiere", "sportlich", "lieblingssportler"],
+                "Schule": ["schule", "klassenzimmer", "schultasche", "lehrer", "lehrerin", "schüler", "klasse", "pause", "hausaufgaben", "fach", "fächer", "lieblingsfach", "deutsch", "mathematik", "englisch", "unterricht"],
+                "Hobbys": ["hobby", "hobbys", "freizeit", "musik", "tanzen", "gitarre", "klavier", "instrument", "bücher", "romane", "krimis", "internet", "computer", "langeweile"],
+                "Familie": ["familie", "mutter", "vater", "eltern", "geschwister", "bruder", "schwester", "einzelkind", "großeltern", "oma", "opa", "verwandte", "verwandten", "cousins", "cousinen", "beruf"],
+                "Haustier": ["haustier", "haustiere", "hund", "katze", "kaninchen", "papagei", "tiere", "lieblingstier", "frisst", "füttere", "füttert", "hundefutter", "katzenfutter", "spazieren"],
+                "Filme und Serien": ["film", "filme", "serie", "serien", "lieblingsfilm", "lieblingsserie", "kino", "fern", "fernsehen", "komödien", "actionfilme", "horrorfilme", "untertiteln", "lieblingsschauspieler", "lieblingsgenre"],
+                "Essen und Trinken": ["essen", "trinken", "lieblingsessen", "lieblingsgetränk", "frühstück", "frühstücke", "mittagessen", "abendessen", "brot", "käse", "wasser", "tee", "kaffee", "kochen", "restaurant", "bestellen", "vegetarier", "lecker", "schmeckt"]
+            };
+
+            let activeTopic = "ALL";
+            let orderMode = "SEQUENTIAL";
+            let activeSet = [];
+            let currentIdx = 0;
+            let isHidden = false;
+            const scores = [];
+
+            let isListening = false;
+            let finalAcc = "";
+
+            const el = {
+                avgScoreBadge: document.getElementById("avgScoreBadge"),
+                headerProgress: document.getElementById("headerProgress"),
+                topicStrip: document.getElementById("topicStrip"),
+                orderModeBtn: document.getElementById("orderModeBtn"),
+                counterText: document.getElementById("counterText"),
+                levelText: document.getElementById("levelText"),
+                listenBtn: document.getElementById("listenBtn"),
+                listenDot: document.getElementById("listenDot"),
+                toggleTextBtn: document.getElementById("toggleTextBtn"),
+                questionDisplay: document.getElementById("questionDisplay"),
+                hiddenQuestionPlaceholder: document.getElementById("hiddenQuestionPlaceholder"),
+                idkBtn: document.getElementById("idkBtn"),
+                translationBox: document.getElementById("translationBox"),
+                micToggleBtn: document.getElementById("micToggleBtn"),
+                micLed: document.getElementById("micLed"),
+                micStatusText: document.getElementById("micStatusText"),
+                micSubText: document.getElementById("micSubText"),
+                micNoticeBox: document.getElementById("micNoticeBox"),
+                answerInput: document.getElementById("answerInput"),
+                clearAnswerBtn: document.getElementById("clearAnswerBtn"),
+                speakAnswerBtn: document.getElementById("speakAnswerBtn"),
+                checkAnswerBtn: document.getElementById("checkAnswerBtn"),
+                feedbackBox: document.getElementById("feedbackBox"),
+                scoreText: document.getElementById("scoreText"),
+                correctionText: document.getElementById("correctionText"),
+                prevBtn: document.getElementById("prevBtn"),
+                nextBtn: document.getElementById("nextBtn")
+            };
+
+            function updateAvgBadge() {
+                if (!scores.length) {
+                    el.avgScoreBadge.textContent = "Ort: -";
+                    return;
+                }
+                const avg = (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1).replace(".", ",");
+                el.avgScoreBadge.textContent = "Ort: " + avg + "/10";
+            }
+
+            function setMicNotice(msg) {
+                if (!msg) {
+                    el.micNoticeBox.textContent = "";
+                    el.micNoticeBox.classList.add("hidden");
+                    return;
+                }
+                el.micNoticeBox.textContent = msg;
+                el.micNoticeBox.classList.remove("hidden");
+            }
+
+            function syncMicUi() {
+                el.micToggleBtn.setAttribute("aria-pressed", String(isListening));
+                if (isListening) {
+                    el.micToggleBtn.classList.add("listening");
+                    el.micLed.classList.add("active");
+                    el.micStatusText.textContent = "Dinleniyor... Durdurmak için tekrar dokunun";
+                    el.micSubText.textContent = "Almanca ('de-DE') konuşun; bitirdiğinizde butona bir kez basın.";
+                } else {
+                    el.micToggleBtn.classList.remove("listening");
+                    el.micLed.classList.remove("active");
+                    el.micStatusText.textContent = "Dinlemek için bir kez dokunun";
+                    el.micSubText.textContent = "Durdurmak için tekrar dokunun veya cevabınızı kutuya yazın.";
+                }
+            }
+
+            function speakGerman(text, onStart, onEnd) {
+                const clean = (text || "").trim();
+                if (!clean) {
+                    if (onEnd) onEnd();
+                    return;
+                }
+                if (!("speechSynthesis" in window)) {
+                    if (onEnd) onEnd();
+                    return;
+                }
+                try {
+                    window.speechSynthesis.cancel();
+                    const utter = new SpeechSynthesisUtterance(clean);
+                    utter.lang = "de-DE";
+                    utter.rate = 0.94;
+                    const voices = typeof window.speechSynthesis.getVoices === "function"
+                        ? window.speechSynthesis.getVoices()
+                        : [];
+                    const deVoice = voices.find(v => v && v.lang && v.lang.toLowerCase().indexOf("de") === 0);
+                    if (deVoice) utter.voice = deVoice;
+                    utter.onstart = function () { if (onStart) onStart(); };
+                    utter.onend = function () { if (onEnd) onEnd(); };
+                    utter.onerror = function () { if (onEnd) onEnd(); };
+                    window.speechSynthesis.speak(utter);
+                } catch (_) {
+                    if (onEnd) onEnd();
+                }
+            }
+
+            // Saf tek dokunuş aç/kapa (tap-to-toggle) mikrofon kontrolü
+            const SpeechRecCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+            let recInstance = null;
+
+            function buildRecognizer() {
+                if (!SpeechRecCtor) return null;
+                try {
+                    const r = new SpeechRecCtor();
+                    r.lang = "de-DE";
+                    r.continuous = true;
+                    r.interimResults = true;
+                    r.maxAlternatives = 1;
+
+                    r.onresult = function (evt) {
+                        let finalChunk = "";
+                        let interimChunk = "";
+                        for (let i = evt.resultIndex; i < evt.results.length; i++) {
+                            const part = (evt.results[i][0] && evt.results[i][0].transcript) || "";
+                            if (evt.results[i].isFinal) {
+                                finalChunk += part + " ";
+                            } else {
+                                interimChunk += part;
+                            }
+                        }
+                        if (finalChunk.trim()) {
+                            finalAcc = (finalAcc + " " + finalChunk.trim()).trim();
+                        }
+                        const combined = (finalAcc + " " + interimChunk).trim();
+                        if (combined) {
+                            el.answerInput.value = combined;
+                        }
+                    };
+
+                    r.onerror = function (evt) {
+                        const code = (evt && evt.error) || "";
+                        if (code === "not-allowed" || code === "service-not-allowed") {
+                            setMicNotice("Mikrofon izni kapalı. Tarayıcı ayarlarından mikrofon erişimi verin veya cevabınızı kutuya yazın.");
+                        } else if (code === "no-speech") {
+                            setMicNotice("Ses algılanamadı. Tekrar konuşabilir veya cevabınızı doğrudan kutuya yazabilirsiniz.");
+                        } else if (code === "audio-capture") {
+                            setMicNotice("Mikrofon aygıtına erişilemedi. Cevabınızı doğrudan kutuya yazabilirsiniz.");
+                        } else if (code && code !== "aborted") {
+                            setMicNotice("Ses tanıma uyarısı (" + code + "). Cevabınızı metin kutusuna yazmaya devam edebilirsiniz.");
+                        }
+                        isListening = false;
+                        syncMicUi();
+                    };
+
+                    r.onend = function () {
+                        if (isListening) {
+                            try {
+                                r.start();
+                                return;
+                            } catch (_) {
+                                isListening = false;
+                                syncMicUi();
+                            }
+                        } else {
+                            finalAcc = el.answerInput.value.trim();
+                            syncMicUi();
+                        }
+                    };
+
+                    return r;
+                } catch (_) {
+                    return null;
+                }
+            }
+
+            recInstance = buildRecognizer();
+
+            function startListening() {
+                if (isListening) return;
+                try {
+                    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+                } catch (_) {}
+                setMicNotice("");
+                finalAcc = el.answerInput.value.trim();
+
+                if (!SpeechRecCtor) {
+                    setMicNotice("Bu tarayıcı sesli konuşma tanımayı desteklemiyor; cevabınızı kutuya yazıp Değerlendir butonuna basabilirsiniz.");
+                    isListening = false;
+                    syncMicUi();
+                    return;
+                }
+
+                if (!recInstance) {
+                    recInstance = buildRecognizer();
+                }
+
+                try {
+                    isListening = true;
+                    syncMicUi();
+                    recInstance.start();
+                } catch (_) {
+                    recInstance = buildRecognizer();
+                    try {
+                        isListening = true;
+                        syncMicUi();
+                        recInstance.start();
+                    } catch (_) {
+                        isListening = false;
+                        syncMicUi();
+                        setMicNotice("Mikrofon başlatılamadı; cevabınızı doğrudan kutuya yazabilirsiniz.");
+                    }
+                }
+            }
+
+            function stopListening() {
+                if (!isListening) {
+                    syncMicUi();
+                    return;
+                }
+                isListening = false;
+                syncMicUi();
+                finalAcc = el.answerInput.value.trim();
+                if (recInstance) {
+                    try { recInstance.stop(); } catch (_) {}
+                }
+            }
+
+            function toggleListening() {
+                if (isListening) {
+                    stopListening();
+                } else {
+                    startListening();
+                }
+            }
+
+            // Fonetik ve ASR (ses tanıma) varyasyonlarını eşleştirme amacıyla normalleştirir
+            // (gerçek dilbilgisi/çekim kontrolü ayrı kurallarla yapılır).
+            function normalizeForMatch(word) {
+                if (!word) return "";
+                let w = word.toLowerCase();
+                w = w.replace(/ß/g, "ss");
+                // Sık görülen ASR/sesli okuma varyasyonlarını dengeler
+                if (w.endsWith("n") && w.length > 4 && !/(bin|sein|den|ein|mein|dein|sein|kein|von|an|in|mit)$/.test(w)) {
+                    // Son ek varyasyonları eşleştirmede korunur
+                }
+                return w;
+            }
+
+            function normalizeGermanPhrase(phrase) {
+                return (phrase || "")
+                    .toLowerCase()
+                    .replace(/ß/g, "ss")
+                    .replace(/ä/g, "ae")
+                    .replace(/ö/g, "oe")
+                    .replace(/ü/g, "ue")
+                    .replace(/[^a-z0-9\s]/g, " ")
+                    .replace(/\s+/g, " ")
+                    .trim();
+            }
+
+            // Yerel Yapay Zeka Denetleyici:
+            // - Büyük harf ve noktalama işaretlerinden ASLA puan kırmaz.
+            // - Sonlu fiiller, ayrılabilir ön ekler, modal fiiller ve Perfekt yapılarını doğru tanır.
+            // - Kişi-fiil çekim uyumsuzluğu, kelime sırası, kein/Akkusativ/Dativ hataları ve
+            //   soru niyeti / konu uyumsuzluğunu Türkçe olarak açıklar.
+            // - ASLA örnek Almanca cümle göstermez.
+            function evaluateAnswer(raw, q) {
+                const text = (raw || "").trim();
+                if (!text) {
+                    return {
+                        score: null,
+                        label: "- / 10",
+                        msg: "• Değerlendirme için önce Almanca cevabını konuş veya metin kutusuna yaz."
+                    };
+                }
+
+                // 1. Büyük harf ve noktalama tamamen yok sayılır (0 ceza)
+                const norm = text
+                    .toLowerCase()
+                    .replace(/[.,!?;:"""''„‚()\[\]{}\-–—/\\…„“‚’]+/g, " ")
+                    .replace(/\s+/g, " ")
+                    .trim();
+
+                if (!norm) {
+                    return {
+                        score: 0,
+                        label: "0 / 10",
+                        msg: "• Yalnızca noktalama veya boşluk girilmiş; geçerli bir Almanca cevap bulunamadı."
+                    };
+                }
+
+                const tokens = norm.split(" ").filter(Boolean);
+                const normAscii = normalizeGermanPhrase(norm);
+                const asciiTokens = normAscii.split(" ").filter(Boolean);
+
+                // 2. Anlamsız / gelişigüzel harf dizileri kontrolü
+                const gibberishCount = tokens.filter(t => {
+                    if (/^\d+$/.test(t)) return false;
+                    if (t.length >= 6 && !/[aeiouäöü]/.test(t)) return true;
+                    if (/(.)\1{3,}/.test(t)) return true;
+                    if (/^(asdf|qwer|zxcv|hjkl|yxcv|test|xyz|blabla)/.test(t) && t.length >= 4) return true;
+                    return false;
+                }).length;
+
+                if (gibberishCount > 0 && gibberishCount >= Math.ceil(tokens.length * 0.5)) {
+                    return {
+                        score: 1,
+                        label: "1 / 10",
+                        msg: "• Yanıtta anlamsız veya gelişigüzel harf dizileri var; soruya anlamlı bir Almanca cevap verilmemiş."
+                    };
+                }
+
+                // 3. Türkçe veya alakasız dil kontrolü
+                const hasTrChars = /[ğışüçö]/.test(norm);
+                const trHits = tokens.filter(t => TURKISH_CUES.has(t)).length;
+
+                const vocabAsciiSet = new Set(Array.from(GERMAN_VOCAB).map(w => normalizeGermanPhrase(w)));
+                const deHits = tokens.filter((t, idx) =>
+                    GERMAN_VOCAB.has(t) ||
+                    vocabAsciiSet.has(asciiTokens[idx]) ||
+                    /^\d+$/.test(t)
+                ).length;
+
+                if ((hasTrChars || trHits >= 1) && deHits <= 1) {
+                    return {
+                        score: 1,
+                        label: "1 / 10",
+                        msg: "• Yanıtın Türkçe veya ağırlıklı olarak Türkçe ifadeler içeriyor; konuşma sınavı pratiğinde cevabı Almanca kurmalısın."
+                    };
+                }
+
+                if (deHits === 0) {
+                    return {
+                        score: 1,
+                        label: "1 / 10",
+                        msg: "• Yanıtta tanınabilir Almanca kelimeler bulunamadı; soruya anlamlı bir Almanca cevap verilmemiş."
+                    };
+                }
+
+                // 4. Fiil, Modal, Ayrılabilir Ön Ek ve Perfekt (haben/sein + Partizip II) tespiti
+                const modalVerbs = new Set([
+                    "kann", "kannst", "können", "könnt", "konnte", "konnten", "gekonnt",
+                    "muss", "musst", "müssen", "müsst", "musste", "mussten", "gemusst",
+                    "will", "willst", "wollen", "wollt", "wollte", "wollten", "gewollt",
+                    "soll", "sollst", "sollen", "sollt", "sollte", "sollten", "gesollt",
+                    "darf", "darfst", "dürfen", "dürft", "durfte", "durften", "gedurft",
+                    "mag", "magst", "mögen", "mögt", "mochte", "mochten", "gemocht",
+                    "möchte", "möchtest", "möchten", "möchtet"
+                ]);
+
+                const separablePrefixes = new Set([
+                    "an", "auf", "aus", "ein", "mit", "nach", "vor", "weg", "zu", "zurück", "her", "hin", "los", "fern"
+                ]);
+
+                const partizipPattern = /^(ge[a-zäöüß]{2,}(t|en)|ver[a-zäöüß]{2,}(t|en)|be[a-zäöüß]{2,}(t|en)|er[a-zäöüß]{2,}(t|en)|ent[a-zäöüß]{2,}(t|en)|aufge[a-zäöüß]{2,}(t|en)|abge[a-zäöüß]{2,}(t|en)|eing[a-zäöüß]{2,}(t|en)|ausge[a-zäöüß]{2,}(t|en)|mitge[a-zäöüß]{2,}(t|en}|fernge[a-zäöüß]{2,}(t|en))$/;
+                const conjPattern = /^[a-zäöüß]{2,}(e|st|t|en|te|ten|test|tet)$/;
+                const nounExceptions = new Set([
+                    "schule", "sport", "musik", "stunde", "minute", "woche", "freizeit",
+                    "familie", "schwester", "mutter", "vater", "frühstück", "mittagessen", "abendessen",
+                    "freund", "freunde", "film", "filme", "serie", "serien", "tier", "tiere"
+                ]);
+
+                const hasFiniteOrKnownVerb = tokens.some(t =>
+                    KNOWN_VERBS.has(t) ||
+                    modalVerbs.has(t) ||
+                    partizipPattern.test(t) ||
+                    (conjPattern.test(t) && !nounExceptions.has(t))
+                );
+
+                const hasSeparableEnd = tokens.length >= 2 && separablePrefixes.has(tokens[tokens.length - 1]);
+                const hasVerb = hasFiniteOrKnownVerb || hasSeparableEnd;
+
+                // 5. Konu ve soru niyeti uyumu kontrolü
+                const qCues = new Set((q.cues || []).map(c => c.toLowerCase()));
+                const qAsciiCues = new Set((q.cues || []).map(c => normalizeGermanPhrase(c)));
+
+                const matchedTopic = tokens.some((t, idx) =>
+                    qCues.has(t) ||
+                    qAsciiCues.has(asciiTokens[idx]) ||
+                    /^\d+$/.test(t)
+                );
+
+                const foreignTopics = [];
+                Object.keys(TOPIC_POOLS).forEach(topicName => {
+                    if (topicName === q.topic) return;
+                    const pool = TOPIC_POOLS[topicName];
+                    const hit = pool.some(w => {
+                        const wAscii = normalizeGermanPhrase(w);
+                        const inTokens = tokens.indexOf(w) !== -1 || asciiTokens.indexOf(wAscii) !== -1;
+                        const inCurrent = qCues.has(w) || qAsciiCues.has(wAscii);
+                        return inTokens && !inCurrent;
+                    });
+                    if (hit) foreignTopics.push(topicName);
+                });
+
+                const relevanceNotes = [];
+                const grammarNotes = [];
+
+                if (!matchedTopic) {
+                    if (foreignTopics.length > 0) {
+                        relevanceNotes.push(
+                            "Yanıtın '" + q.topic + "' sorusu yerine '" + foreignTopics.join(", ") + "' konusuna kayıyor; bu soruya uygun kelime ve ifadeler kullanmalısın."
+                        );
+                    } else {
+                        relevanceNotes.push(
+                            "Yanıtın mevcut sorunun konusu ve aranan bilgiyle yeterince örtüşmüyor."
+                        );
+                    }
+                }
+
+                const qLower = (q.de || "").toLowerCase();
+
+                // Soru kelimesine (W-Frage) göre beklenen içerik kontrolü
+                if ((/\bwann\b/.test(qLower) || /\bum wie viel uhr\b/.test(qLower) || /\ban welchem tag\b/.test(qLower)) &&
+                    !/(uhr|halb|viertel|nach|vor|morgens|nachmittags|abends|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|wochenende|heute|morgen|gestern|sommer|winter|um|\d)/.test(norm)) {
+                    relevanceNotes.push("Soruda zaman, gün veya saat soruluyor; yanıtında zaman, gün ya da saat ifadesi bulunmalıdır.");
+                }
+
+                if (/\bwie oft\b/.test(qLower) &&
+                    !/(oft|manchmal|selten|immer|nie|einmal|zweimal|dreimal|jeden|jede|mal|woche|tag|monat|jahr|\d)/.test(norm)) {
+                    relevanceNotes.push("Soruda sıklık ('wie oft') soruluyor; yanıtında ne sıklıkla yapıldığını belirten bir ifade yer almalıdır.");
+                }
+
+                if ((/\bwie lange\b/.test(qLower) || /\bwie viele stunden\b/.test(qLower) || /\bseit wann\b/.test(qLower)) &&
+                    !/(stunde|stunden|minute|minuten|tag|tage|woche|wochen|monat|monate|jahr|jahre|lang|lange|seit|kindheit|\d)/.test(norm)) {
+                    relevanceNotes.push("Soruda süre veya başlangıç zamanı soruluyor; yanıtında süre ya da zaman aralığı belirtilmelidir.");
+                }
+
+                if (/\bwarum\b/.test(qLower) &&
+                    !/(weil|denn|gern|gerne|lieber|spaß|interessant|wichtig|schön|gut|toll|super|lecker|gesund|schwer|nicht|kein|keine|keinen)/.test(norm)) {
+                    relevanceNotes.push("Soruda neden ('warum') soruluyor; yanıtında sebep veya gerekçe belirten bir ifade olmalıdır.");
+                }
+
+                if (/\bwo\b/.test(qLower) && !/\bwoher\b/.test(qLower) && !/\bwohin\b/.test(qLower) &&
+                    !/(zu hause|im kino|im park|in der|im |am |auf |bei |nach |schule|fitnessstudio|restaurant|stadt|zimmer|haus|bett|tisch|meer)/.test(norm)) {
+                    relevanceNotes.push("Soruda yer ('wo') soruluyor; yanıtında konum veya yer bildiren bir ifade yer almalıdır.");
+                }
+
+                // 6. Fiil ve dilbilgisi (çekim, özne-yüklem uyumu, kelime sırası, durum/artikel) kontrolü
+                if (tokens.length >= 2 && !hasVerb) {
+                    grammarNotes.push("Cümlede çekimli bir fiil veya yüklem bulunmuyor; tam cümlede özneye uygun bir fiil yer almalıdır.");
+                } else if (tokens.length === 1 && !matchedTopic) {
+                    grammarNotes.push("Tek kelimelik yanıt bu soru için bağlamdan kopuk veya eksik.");
+                }
+
+                for (let i = 0; i < tokens.length - 1; i++) {
+                    const w1 = tokens[i];
+                    const w2 = tokens[i + 1];
+
+                    // 'ich' öznesi çekim hataları
+                    if (w1 === "ich") {
+                        if (["ist", "sind", "hat", "bist", "hast", "seid", "habt", "seht", "lest", "fahrt", "tragt"].indexOf(w2) !== -1) {
+                            grammarNotes.push("'ich' öznesiyle 'bin', 'habe' veya '-e' ile biten 'ich' fiil çekimi kullanılmalıdır.");
+                        } else if (/^(mach|spiel|geh|trink|hör|lern|koch|besuch|wohn|trainier|schau|kauf|sag|frag)st$/.test(w2)) {
+                            grammarNotes.push("'ich' öznesinde '-st' eki yerine 'ich' çekimi kullanmalısın.");
+                        }
+                    }
+
+                    // 'du' öznesi çekim hataları
+                    if (w1 === "du") {
+                        if (["bin", "ist", "sind", "habe", "hat", "seid", "habt", "sehe", "fahre", "trage"].indexOf(w2) !== -1) {
+                            grammarNotes.push("'du' öznesiyle 'bist', 'hast' veya '-st' ile biten 'du' fiil çekimi kullanılmalıdır.");
+                        } else if (/^(mach|spiel|geh|trink|hör|lern|koch|besuch|wohn|trainier|schau|kauf|sag|frag)e$/.test(w2)) {
+                            grammarNotes.push("'du' öznesiyle fiili '-st' ekiyle çekimlemelisin.");
+                        }
+                    }
+
+                    // 'er / sie / es' öznesi çekim hataları
+                    if (["er", "sie", "es"].indexOf(w1) !== -1) {
+                        if (["bin", "bist", "sind", "habe", "hast", "habt"].indexOf(w2) !== -1) {
+                            grammarNotes.push("'er / sie / es' öznesiyle 'ist', 'hat' veya '-t' ile biten tekil 3. şahıs çekimi kullanılmalıdır.");
+                        }
+                    }
+
+                    // 'wir' öznesi çekim hataları
+                    if (w1 === "wir") {
+                        if (["bin", "bist", "ist", "habe", "hast", "hat", "seid", "habt"].indexOf(w2) !== -1) {
+                            grammarNotes.push("'wir' öznesiyle çoğul fiil çekimi ('sind', 'haben' veya '-en' bitimli fiil) kullanılmalıdır.");
+                        }
+                    }
+
+                    // Sık görülen Dativ / Akkusativ artikel hataları (mit mein Freund -> mit meinem Freund)
+                    if (w1 === "mit" && ["mein", "dein", "sein", "ihr", "unser", "ein", "der", "das"].indexOf(w2) !== -1) {
+                        grammarNotes.push("'mit' edatından sonra Dativ kullanılır; eril/nötr isimlerde 'meinem / einem / dem' veya çoğulda '-n' eki gerekir.");
+                    }
+                    if (w1 === "für" && ["der", "dem", "einem"].indexOf(w2) !== -1) {
+                        grammarNotes.push("'für' edatından sonra Akkusativ kullanılır ('für den / für einen').");
+                    }
+                }
+
+                // Modal fiil varsa cümlede mastar/fiil yapısı kontrolü
+                const hasModal = tokens.some(t => modalVerbs.has(t));
+                if (hasModal && tokens.length >= 3) {
+                    const hasInfinitiveOrParticiple = tokens.some(t =>
+                        /en$/.test(t) && !["mein", "dein", "sein", "ihr", "unser", "kein", "einen", "einer", "freunden", "eltern", "geschwistern", "verwandten", "stunden", "minuten", "jahren", "büchern", "filmen", "serien", "nudeln", "kartoffeln", "pommes", "chips", "oliven", "pilzen", "untertiteln"].indexOf(t) !== -1
+                    );
+                    const otherVerbCount = tokens.filter(t => KNOWN_VERBS.has(t) && !modalVerbs.has(t)).length;
+                    if (!hasInfinitiveOrParticiple && otherVerbCount === 0 && tokens.length >= 4) {
+                        grammarNotes.push("Modal fiil ('können', 'möchten', 'müssen', 'mögen' vb.) kullanıldığında cümlede ana fiilin de yer alması gerekir.");
+                    }
+                }
+
+                // 'weil' yan cümle fiil konumu kontrolü
+                const weilPos = tokens.indexOf("weil");
+                if (weilPos !== -1 && weilPos + 2 < tokens.length) {
+                    const subj = tokens[weilPos + 1];
+                    const nextW = tokens[weilPos + 2];
+                    if (["ich", "du", "er", "sie", "es", "wir", "ihr"].indexOf(subj) !== -1 && KNOWN_VERBS.has(nextW)) {
+                        grammarNotes.push("'weil' ile başlayan yan cümlede çekimli fiil genellikle cümlenin sonunda yer alır.");
+                    }
+                }
+
+                const combinedNotes = relevanceNotes.concat(grammarNotes);
+
+                // Konu veya soru niyetiyle uyuşmayan cevaplarda düşük puan (1-4/10)
+                if (relevanceNotes.length > 0 || (!matchedTopic && grammarNotes.length > 0)) {
+                    const lowScore = Math.max(1, Math.min(4, 5 - combinedNotes.length));
+                    return {
+                        score: lowScore,
+                        label: lowScore + " / 10",
+                        msg: combinedNotes.map(m => "• " + m).join("\n")
+                    };
+                }
+
+                // Konuya uygun ama dilbilgisi/çekim hatası olan cevaplarda orta-düşük puan (3-6/10)
+                if (grammarNotes.length > 0) {
+                    const midScore = Math.max(3, Math.min(6, 7 - grammarNotes.length));
+                    return {
+                        score: midScore,
+                        label: midScore + " / 10",
+                        msg: grammarNotes.map(m => "• " + m).join("\n")
+                    };
+                }
+
+                const highScore = tokens.length >= 4 && deHits >= 3 ? 9 : 8;
+                return {
+                    score: highScore,
+                    label: highScore + " / 10",
+                    msg: "• Cevabın soruya ve konuya uygun; büyük harf ve noktalama farkı gözetilmeden anlamlı bir Almanca yanıt verilmiş."
+                };
+            }
+
+            function runEvaluation() {
+                const q = activeSet[currentIdx];
+                if (!q) return;
+                const result = evaluateAnswer(el.answerInput.value, q);
+                el.feedbackBox.classList.remove("hidden");
+                el.scoreText.textContent = result.label;
+                el.correctionText.textContent = result.msg;
+                if (typeof result.score === "number") {
+                    scores.push(result.score);
+                    updateAvgBadge();
+                }
+            }
+
+            function highlightTopic(topic) {
+                const pills = el.topicStrip.querySelectorAll(".topic-pill");
+                for (let i = 0; i < pills.length; i++) {
+                    const p = pills[i];
+                    if (p.getAttribute("data-topic") === topic) {
+                        p.classList.add("active");
+                    } else {
+                        p.classList.remove("active");
+                    }
+                }
+            }
+
+            function shuffleCopy(list) {
+                const arr = list.slice();
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    const tmp = arr[i];
+                    arr[i] = arr[j];
+                    arr[j] = tmp;
+                }
+                return arr;
+            }
+
+            function renderQuestion(autoSpeak) {
+                stopListening();
+                setMicNotice("");
+
+                const q = activeSet[currentIdx];
+                if (!q) return;
+
+                el.counterText.textContent = (currentIdx + 1) + " / " + activeSet.length;
+                el.headerProgress.textContent = (currentIdx + 1) + "/" + activeSet.length;
+                el.levelText.textContent = q.topic + " · " + q.level;
+                el.questionDisplay.textContent = q.de;
+
+                // Yalnızca Türkçe çeviri/ipucu; örnek Almanca cümle gösterilmez
+                el.translationBox.textContent = q.tr;
+                el.translationBox.classList.add("hidden");
+
+                el.answerInput.value = "";
+                finalAcc = "";
+                el.feedbackBox.classList.add("hidden");
+
+                el.prevBtn.disabled = currentIdx === 0;
+                el.nextBtn.textContent = currentIdx === activeSet.length - 1 ? "Başa Dön" : "Sonraki Soru";
+
+                if (autoSpeak) {
+                    speakGerman(
+                        q.de,
+                        function () { el.listenDot.classList.add("pulsing"); },
+                        function () { el.listenDot.classList.remove("pulsing"); }
+                    );
+                }
+            }
+
+            function rebuildSet() {
+                const rank = { "A1.1": 1, "A1.2": 2, "A2": 3 };
+                const filtered = activeTopic === "ALL"
+                    ? QUESTIONS.slice()
+                    : QUESTIONS.filter(item => item.topic === activeTopic);
+
+                activeSet = orderMode === "RANDOM"
+                    ? shuffleCopy(filtered)
+                    : filtered.sort((a, b) => (rank[a.level] || 9) - (rank[b.level] || 9));
+
+                currentIdx = 0;
+                renderQuestion(false);
+            }
+
+            function chooseTopic(topic) {
+                activeTopic = topic || "ALL";
+                highlightTopic(activeTopic);
+                rebuildSet();
+            }
+
+            function goNext() {
+                if (!activeSet.length) return;
+                currentIdx = currentIdx < activeSet.length - 1 ? currentIdx + 1 : 0;
+                renderQuestion(true);
+            }
+
+            function goPrev() {
+                if (currentIdx > 0) {
+                    currentIdx--;
+                    renderQuestion(true);
+                }
+            }
+
+            function bindEvents() {
+                const pills = el.topicStrip.querySelectorAll(".topic-pill");
+                for (let i = 0; i < pills.length; i++) {
+                    pills[i].addEventListener("click", function () {
+                        chooseTopic(this.getAttribute("data-topic"));
+                    });
+                }
+
+                el.orderModeBtn.addEventListener("click", function () {
+                    orderMode = orderMode === "SEQUENTIAL" ? "RANDOM" : "SEQUENTIAL";
+                    el.orderModeBtn.textContent = orderMode === "RANDOM" ? "Sıra: Karışık" : "Sıra: Kademeli";
+                    rebuildSet();
+                });
+
+                el.listenBtn.addEventListener("click", function () {
+                    const q = activeSet[currentIdx];
+                    if (!q) return;
+                    speakGerman(
+                        q.de,
+                        function () { el.listenDot.classList.add("pulsing"); },
+                        function () { el.listenDot.classList.remove("pulsing"); }
+                    );
+                });
+
+                el.toggleTextBtn.addEventListener("click", function () {
+                    isHidden = !isHidden;
+                    el.questionDisplay.classList.toggle("hidden", isHidden);
+                    el.hiddenQuestionPlaceholder.classList.toggle("hidden", !isHidden);
+                    el.toggleTextBtn.textContent = isHidden ? "Yazılı Soruyu Göster" : "Yazılı Soruyu Gizle";
+                });
+
+                el.idkBtn.addEventListener("click", function () {
+                    el.translationBox.classList.toggle("hidden");
+                });
+
+                el.micToggleBtn.addEventListener("click", toggleListening);
+
+                el.clearAnswerBtn.addEventListener("click", function () {
+                    stopListening();
+                    setMicNotice("");
+                    el.answerInput.value = "";
+                    finalAcc = "";
+                    el.feedbackBox.classList.add("hidden");
+                    el.answerInput.focus();
+                });
+
+                el.answerInput.addEventListener("input", function () {
+                    if (!isListening) {
+                        finalAcc = el.answerInput.value.trim();
+                    }
+                });
+
+                el.speakAnswerBtn.addEventListener("click", function () {
+                    const val = el.answerInput.value.trim();
+                    if (!val) {
+                        el.feedbackBox.classList.remove("hidden");
+                        el.scoreText.textContent = "- / 10";
+                        el.correctionText.textContent = "• Seslendirmek için önce Almanca cevabını konuş veya yaz.";
+                        return;
+                    }
+                    speakGerman(val);
+                });
+
+                el.checkAnswerBtn.addEventListener("click", runEvaluation);
+                el.prevBtn.addEventListener("click", goPrev);
+                el.nextBtn.addEventListener("click", goNext);
+
+                // Klavye kısayolları: Space/M (mikrofon aç/kapa), H (Bilmiyorum), B (Soruyu Dinle), Enter / Ctrl+Enter (Değerlendir), ArrowLeft / ArrowRight (Önceki/Sonraki)
+                document.addEventListener("keydown", function (e) {
+                    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+                    const typing = tag === "textarea" || tag === "input" || tag === "select";
+
+                    if (typing) {
+                        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+                            e.preventDefault();
+                            runEvaluation();
+                        }
+                        return;
+                    }
+
+                    const k = (e.key || "").toLowerCase();
+                    if (e.code === "Space" || k === "m") {
+                        e.preventDefault();
+                        toggleListening();
+                    } else if (k === "h") {
+                        e.preventDefault();
+                        el.idkBtn.click();
+                    } else if (k === "b") {
+                        e.preventDefault();
+                        el.listenBtn.click();
+                    } else if (e.key === "Enter") {
+                        e.preventDefault();
+                        runEvaluation();
+                    } else if (e.key === "ArrowRight") {
+                        e.preventDefault();
+                        goNext();
+                    } else if (e.key === "ArrowLeft") {
+                        e.preventDefault();
+                        goPrev();
+                    }
+                });
+            }
+
+            function initApp() {
+                bindEvents();
+                chooseTopic("ALL");
+                syncMicUi();
+                updateAvgBadge();
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", initApp);
+            } else {
+                initApp();
+            }
+        })();
+    </script>
+</body>
+</html>
